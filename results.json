@@ -1,0 +1,38 @@
+{
+  "train": {
+    "posts": 896,
+    "correct": 885,
+    "accuracy": 0.9877232142857143,
+    "loss": 0.05249792678348188
+  },
+  "test": {
+    "posts": 224,
+    "correct": 192,
+    "accuracy": 0.8571428571428571,
+    "loss": 0.4647031170981271
+  },
+  "anchors": 68,
+  "by_class": {
+    "earthquake": 32,
+    "explosion": 32,
+    "fire": 32,
+    "flood": 32,
+    "hurricane": 32,
+    "medical": 32,
+    "tornado": 32
+  },
+  "bot_test": {
+    "correct": 189,
+    "posts": 224,
+    "accuracy": 0.84375,
+    "correct_by_class": {
+      "earthquake": 31,
+      "explosion": 23,
+      "fire": 30,
+      "flood": 30,
+      "hurricane": 27,
+      "medical": 25,
+      "tornado": 23
+    }
+  }
+}

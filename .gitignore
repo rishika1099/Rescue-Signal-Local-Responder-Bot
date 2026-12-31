@@ -1,0 +1,11 @@
+data/
+.env*
+.venv/
+__pycache__/
+*.safetensors
+*.pt
+*.bin
+*.log
+.DS_Store
+*.json
+!results.json
