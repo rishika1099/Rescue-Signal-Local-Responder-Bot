@@ -1,14 +1,21 @@
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 import geonamescache
 
 from bot import HASHTAG, draft, get_recent_tweet
-from routing import route, directory, location, coverage_table
+from routing import route, directory, location, coverage_table, account_available
 
 
 class LocalAgencyTests(unittest.TestCase):
+    def setUp(self):
+        self.as_of = date(2026, 12, 31)
+        clock = patch("routing.utc_today", return_value=self.as_of)
+        self.today = clock.start()
+        self.addCleanup(clock.stop)
+
     def test_every_listed_service(self):
         terms = {"fire": "fire", "medical": "medical", "emergency": "flood"}
         for (city, state, service), entry in directory().items():
@@ -16,6 +23,13 @@ class LocalAgencyTests(unittest.TestCase):
                 label = terms[service]
                 msg = f"{label} in {city}, {state}"
                 result = route(msg, label)
+                self.assertEqual(result["location"], f"{city}, {state}")
+                if not account_available(entry, self.as_of):
+                    self.assertEqual(result["reason"], "review_account")
+                    self.assertIsNone(result["tagged_draft"])
+                    self.assertIsNone(result["handle"])
+                    continue
+                self.assertEqual(result["post_url"], entry["post_url"])
                 self.assertEqual(result["handle"], entry["handle"])
                 self.assertTrue(
                     result["tagged_draft"].startswith(entry["handle"] + " ")
@@ -32,12 +46,15 @@ class LocalAgencyTests(unittest.TestCase):
     def test_local_jurisdictions(self):
         for place, label, handle in [
             ("Charleston, SC", "fire", "@charleston_fire"),
-            ("Charleston, WV", "fire", "@charlestonfdwv"),
+            ("Orange County, CA", "fire", "@OCFireAuthority"),
+            ("Orange County, FL", "fire", "@OCFireRescue"),
+            ("Virginia Beach, VA", "medical", "@VBRescueEMS"),
+            ("Virginia Beach, VA", "fire", "@VirginiaBeachFD"),
             ("St. Paul, MN", "fire", "@stpaulfiredept"),
             ("St Louis, MO", "flood", "@CityEMA"),
             ("San José, CA", "fire", "@SJFD"),
             ("Portland, OR", "fire", "@pdxfire"),
-            ("Maui County, Hawaii", "flood", "@CoMaui_MEMA"),
+            ("Harris County, Texas", "flood", "@ReadyHarris"),
             ("Fairfax County, Virginia", "fire", "@ffxfirerescue"),
         ]:
             with self.subTest(place=place):
@@ -46,6 +63,32 @@ class LocalAgencyTests(unittest.TestCase):
                 self.assertTrue(result["source_checked"])
         self.assertEqual(
             route("fire in Maui County, HI", "fire")["reason"], "no_verified_route"
+        )
+
+    def test_accounts_without_current_evidence(self):
+        for place, label in [
+            ("Charleston, WV", "fire"),
+            ("Polk County, IA", "flood"),
+            ("Maui County, HI", "flood"),
+            ("Dallas, TX", "fire"),
+        ]:
+            result = route(f"{label} in {place}", label)
+            self.assertEqual(result["reason"], "review_account")
+            self.assertIsNone(result["tagged_draft"])
+            self.assertIsNone(result["handle"])
+
+    def test_cached_entry_expires(self):
+        entry = directory()["Seattle", "WA", "fire"]
+        self.today.return_value = date.fromisoformat(entry["post_date"]) + timedelta(
+            days=90
+        )
+        self.assertEqual(route("fire in Seattle, WA", "fire")["handle"], "@SeattleFire")
+        self.today.return_value += timedelta(days=1)
+        self.assertEqual(
+            route("fire in Seattle, WA", "fire")["reason"], "review_account"
+        )
+        self.assertFalse(
+            account_available(dict(entry, review="affiliation_unclear"), self.as_of)
         )
 
     def test_category_changes_recipient(self):

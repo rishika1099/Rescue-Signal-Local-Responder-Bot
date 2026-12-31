@@ -1,89 +1,121 @@
-locality,state,services,agency,handle,source,source_checked
-Anchorage,AK,emergency,Anchorage Office of Emergency Management,@Anchorage_OEM,https://www.muni.org/Documents/Departments/Emergency%20Management/Response%20Plans/MOA%20CEOP%20Signed%20-%20June%202026.pdf?t=202609101645160#page=182,2026-12-31
-Anchorage,AK,fire,Anchorage Fire Department,@afdinfo,https://www.muni.org/Departments/OEM/Documents/Anchorage%20Emergency%20Management%20Frequently%20Asked%20Questions%20letter%20size%20for%20website.pdf#page=3,2026-12-31
-Huntsville,AL,emergency,Huntsville-Madison County Emergency Management Agency,@HMCEMA,https://cityblog.huntsvilleal.gov/10-tips-for-severe-weather-preparation/,2026-12-31
-Little Rock,AR,fire,Little Rock Fire Department,@littlerockfire,https://littlerock.gov/lrfd-urges-residents-to-keep-the-wreath-green/,2026-12-31
-Phoenix,AZ,fire medical,Phoenix Fire Department,@PHXFire,https://www.phoenix.gov/content/dam/phoenix/cityclerksite/city-council-meeting-files/2023/230510001.pdf#page=42,2026-12-31
-Los Angeles,CA,emergency,Los Angeles Emergency Management Department,@ReadyLA,https://emergency.lacity.gov/social-media,2026-12-31
-Los Angeles,CA,fire medical,Los Angeles Fire Department,@LAFD,https://lafd.org/about/about-lafd/contact,2026-12-31
-Oakland,CA,fire,Oakland Fire Department,@OaklandFireCA,https://www.oaklandca.gov/files/assets/city/v/1/fire/documents/volunteer/core-program-policies-amp-procedures/ofd-emsd-pub_core-program-quick-facts_7_28_21.pdf#page=2,2026-12-31
-San Diego,CA,fire medical,San Diego Fire-Rescue Department,@SDFD,https://sdfdpub.sandiego.gov/,2026-12-31
-San Francisco,CA,emergency,San Francisco Department of Emergency Management,@SF_emergency,https://www.sf.gov/sites/default/files/2023-06/AirQualityResourceSheet_05.01.2019.cleaned%20%281%29.pdf#page=3,2026-12-31
-San Francisco,CA,fire medical,San Francisco Fire Department,@SFFDPIO,https://media.api.sf.gov/documents/Fireworks_Report.pdf#page=42,2026-12-31
-San Jose,CA,fire,San Jose Fire Department,@SJFD,https://www.sanjoseca.gov/Home/Components/News/News/6054/4699?backlist=%2F,2026-12-31
-Denver,CO,emergency,Denver Office of Emergency Management,@DenverOEM,https://www.denvergov.org/files/assets/public/v/1/city-council/documents/d5/new-folder/rno-leadership-lunch-presentation-on-emergency-preparedness.pdf#page=10,2026-12-31
-Denver,CO,fire,Denver Fire Department,@Denver_Fire,https://www.denvergov.org/files/assets/public/v/1/city-council/documents/d5/new-folder/rno-leadership-lunch-presentation-on-emergency-preparedness.pdf#page=10,2026-12-31
-Bridgeport,CT,fire,Bridgeport Fire Department,@BRIDGEPORTFIRE,https://www.bridgeportct.gov/sites/default/files/2025-08/Final%20School%20Year%20Activities%20Guide%2025-26.pdf#page=23,2026-12-31
-Washington,DC,emergency,DC Homeland Security and Emergency Management Agency,@DC_HSEMA,https://hsema.dc.gov/page/stay-informed,2026-12-31
-Washington,DC,fire medical,DC Fire and EMS,@DCFireEMS,https://fems.dc.gov/sites/default/files/dc/sites/fems/release_content/attachments/Press%20Release%20Whole%20Blood%20041124.pdf#page=1,2026-12-31
-Dover,DE,fire,Dover Fire Department,@doverfire46,https://doverfire.org/contact-us/,2026-12-31
-Jacksonville,FL,emergency,Jacksonville Emergency Preparedness Division,@JaxReady,https://www.jacksonville.gov/mayor/public-affairs/social-media,2026-12-31
-Miami-Dade County,FL,fire,Miami-Dade Fire Rescue,@MiamiDadeFire,https://www.miamidade.gov/govaction/legistarfiles/Matters/Y2024/242205.pdf#page=120,2026-12-31
-Tampa,FL,emergency,Tampa Office of Emergency Management,@AlertTampa,https://www.tampa.gov/emergency-management,2026-12-31
-Atlanta,GA,fire,Atlanta Fire Rescue Department,@ATLfirerescue,https://www.atlantaga.gov/Home/Components/News/News/3382/1338?arch=1&npage=6&seldept=7,2026-12-31
-Honolulu,HI,emergency,Honolulu Department of Emergency Management,@Oahu_DEM,https://dod.hawaii.gov/hiema/contact-us/,2026-12-31
-Maui County,HI,emergency,Maui Emergency Management Agency,@CoMaui_MEMA,https://dod.hawaii.gov/hiema/contact-us/,2026-12-31
-Polk County,IA,emergency,Polk County Emergency Management Agency,@PCEmrgManAgency,https://www.polkcountyiowa.gov/emergency-management/,2026-12-31
-Boise,ID,fire,Boise Fire Department,@BoiseFire,https://www.cityofboise.org/media/16878/fire-communityreport-2022-web.pdf#page=6,2026-12-31
-Chicago,IL,emergency,Chicago Office of Emergency Management and Communications,@ChicagoOEMC,https://chicago.gov/content/city/en/depts/oem/provdrs/emerg_mang/news/2026/April/911EducationMonth2026.html,2026-12-31
-Chicago,IL,fire medical,Chicago Fire Department,@CFDMedia,https://chicago.gov/content/city/en/about/social-media-accounts.html,2026-12-31
-Indianapolis,IN,fire,Indianapolis Fire Department,@IFD_NEWS,https://secure.in.gov/dhs/files/HR_Sept14.pdf#page=11,2026-12-31
-Indianapolis,IN,medical,Indianapolis EMS,@indianapolisems,https://indianapolisems.org/contact,2026-12-31
-Olathe,KS,fire,Olathe Fire Department,@OlatheFire,https://www.olatheks.gov/residents/city-news/social-media,2026-12-31
-Lexington,KY,emergency,Lexington Emergency Management,@lexkyem,https://www.bereadylexington.com/contact/,2026-12-31
-New Orleans,LA,emergency,New Orleans Office of Homeland Security and Emergency Preparedness,@nolaready,https://ready.nola.gov/,2026-12-31
-Boston,MA,fire,Boston Fire Department,@BostonFire,https://www.boston.gov/ht/departments/fire-operations/how-become-firefighter,2026-12-31
-Boston,MA,medical,Boston EMS,@BOSTON_EMS,https://www.boston.gov/sites/default/files/file/2025/04/Multi-Media%20Marketing%20Services%20RFP%20Questions%20and%20Responses.pdf#page=4,2026-12-31
-Baltimore,MD,fire,Baltimore City Fire Department,@BaltimoreFire,https://fire.baltimorecity.gov/sites/default/files/BCFD%202020%20Annual%20Report%20B.A.%20April%201.pdf#page=39,2026-12-31
-York County,ME,emergency,York County Emergency Management Agency,@yorkcountyema,https://www.yorkcountymaine.gov/post/york-county-cert-is-heartbeat-of-resilient-community,2026-12-31
-Detroit,MI,fire,Detroit Fire Department,@DetroitFire,https://detroitmi.gov/sites/detroitmi.localhost/files/2025-10/DFD%20Newsletter%20-%20Fall%202025.pdf#page=4,2026-12-31
-Saint Paul,MN,fire,Saint Paul Fire Department,@stpaulfiredept,https://www.stpaul.gov/sites/default/files/2023-06/Preparing%20for%20the%20SPFD%20Physical%20Performance%20-%20Training%20Manual.pdf#page=17,2026-12-31
-St. Louis,MO,emergency,St. Louis City Emergency Management Agency,@CityEMA,https://www.stlouis-mo.gov/government/departments/mayor/news/important-information-regarding-cema-emergency-notifications.cfm,2026-12-31
-Hinds County,MS,emergency,Hinds County Emergency Management,@HindsEOC,https://www.hindscountyms.com/departments/emergency-management,2026-12-31
-Gallatin County,MT,emergency,Gallatin County Emergency Management,@readygallatin,https://www.readygallatin.com/contact-us/,2026-12-31
-Charlotte,NC,fire,Charlotte Fire Department,@CharlotteFD,https://www.charlottenc.gov/Public-Safety/Fire-Department,2026-12-31
-Fargo,ND,fire,Fargo Fire Department,@FargoFireDept,https://download.fargond.gov/0/2014_report_draft_copy_1.pdf#page=41,2026-12-31
-Lincoln,NE,fire,Lincoln Fire and Rescue,@LNKFireRescue,https://www.lincoln.ne.gov/files/sharedassets/public/v/2/fire/documents/annual-report-2023.pdf#page=3,2026-12-31
-Nashua,NH,emergency,Nashua Office of Emergency Management,@NashuaOEM,https://nashuanh.gov/AgendaCenter/ViewFile/Agenda/_10072024-7343#page=24,2026-12-31
-Portsmouth,NH,fire,Portsmouth Fire Department,@portsmouthnhfd,https://files.portsmouthnh.gov/finance/bids/50-16.pdf#page=9,2026-12-31
-Hoboken,NJ,emergency,Hoboken Office of Emergency Management,@HobokenOEM,https://www.hobokennj.gov/departments/office-of-emergency-management,2026-12-31
-Albuquerque,NM,fire,Albuquerque Fire Rescue,@abqfire,https://www.cabq.gov/fire/documents/mir-june-2024.pdf#page=14,2026-12-31
-Las Vegas,NV,fire,Las Vegas Fire and Rescue,@lasvegasfd,https://www.lasvegasnevada.gov/News/Blog/Detail/las-vegas-bomb-squad,2026-12-31
-New York City,NY,emergency,NYC Emergency Management,@nycemergencymgt,https://www.nyc.gov/site/weatherupdates/index.page,2026-12-31
-New York City,NY,fire medical,New York City Fire Department,@FDNY,https://www.nyc.gov/site/fdny/news/p00716/fdny-launches-fdnyalerts-twitter-provide-real-time-24-hours-day-active-fdny,2026-12-31
-Cleveland,OH,fire,Cleveland Division of Fire,@clevelandfire,https://www.clevelandohio.gov/news/mayor-bibb-swears-anthony-p-luke-new-cleveland-fire-chief,2026-12-31
-Oklahoma City,OK,fire,Oklahoma City Fire Department,@okcfd,https://www.okc.gov/Government/About-OKC/News/Social-Media,2026-12-31
-Portland,OR,fire,Portland Fire and Rescue,@pdxfire,https://www.portland.gov/fire/join/get-notified-when-pfrs-application-period-opens,2026-12-31
-Philadelphia,PA,emergency,Philadelphia Office of Emergency Management,@PhilaOEM,https://hip.phila.gov/document/4304/UtilityInterruptions_TextMessageTemplates_eIqLz3s.pdf/#page=1,2026-12-31
-Philadelphia,PA,fire medical,Philadelphia Fire Department,@PhillyFireDept,https://www.phila.gov/media/20230706165653/OEM-Hazard-Mitigation-Plan-2022.pdf#page=108,2026-12-31
-Pittsburgh,PA,emergency,Pittsburgh Department of Public Safety,@PghPublicSafety,https://www.pittsburghpa.gov/City-Government/City-Information/City-Press-Release-Archive/Public-Safety,2026-12-31
-Providence,RI,emergency,Providence Emergency Management Agency,@PEMA591,https://www.providenceri.gov/providence-residents-advised-prepare-hurricane-henri/,2026-12-31
-Charleston,SC,fire,Charleston Fire Department,@charleston_fire,https://www.charleston-sc.gov/212/Fire-Department,2026-12-31
-Columbia,SC,fire,Columbia-Richland Fire Department,@ColaFire,https://colafire.net/contact-us/,2026-12-31
-Sioux Falls,SD,fire,Sioux Falls Fire Rescue,@SiouxFallsFire,https://www.siouxfalls.gov/health-safety/fire/about/operations,2026-12-31
-Nashville,TN,emergency,Nashville Office of Emergency Management,@NashvilleEOC,https://www.nashville.gov/departments/government/social-media-center,2026-12-31
-Nashville,TN,fire,Nashville Fire Department,@NashvilleFD,https://www.nashville.gov/departments/government/social-media-center,2026-12-31
-Austin,TX,emergency,Austin Emergency Management,@AustinHSEM,https://www.austintexas.gov/emergency-management/active-emergency-information-hub,2026-12-31
-Austin,TX,fire,Austin Fire Department,@austinfiredept,https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week,2026-12-31
-Austin,TX,medical,Austin-Travis County EMS,@ATCEMS,https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week,2026-12-31
-Dallas,TX,fire medical,Dallas Fire-Rescue,@DallasFireRes_q,https://dallascityhall.com/government/citymanager/Documents/FY%2020-21%20Memos/Taking-Care-of-Business_02052021.pdf#page=20,2026-12-31
-Fort Worth,TX,emergency,Fort Worth Office of Emergency Management,@fwoem,https://www.fortworthtexas.gov/departments/emc/emo/sirens,2026-12-31
-Fort Worth,TX,fire,Fort Worth Fire Department,@fortworthfire,https://www.fortworthtexas.gov/departments/emc/emo/sirens,2026-12-31
-Houston,TX,emergency,Houston Office of Emergency Management,@HoustonOEM,https://www.houstontx.gov/ldc/pdfs/Emergency_Management_Awareness.pdf#page=11,2026-12-31
-Houston,TX,fire medical,Houston Fire Department,@HoustonFire,https://www.houstontx.gov/twitter,2026-12-31
-Salt Lake City,UT,emergency,Salt Lake City Emergency Management,@BeReadySLC,https://cloud.email.slc.gov/fd-05-24,2026-12-31
-Alexandria,VA,fire,Alexandria Fire Department,@AlexandriaVAFD,https://alexandriava.gov/sites/default/files/2022-12/2018%20AFD%20Annual%20Report.pdf#page=29,2026-12-31
-Arlington County,VA,fire,Arlington County Fire Department,@ArlingtonVaFD,https://www.arlingtonva.us/files/sharedassets/public/v/1/fire/documents/fireworks-safety-acfd-canva-2025.pdf#page=1,2026-12-31
-Fairfax County,VA,fire,Fairfax County Fire and Rescue Department,@ffxfirerescue,https://www.fairfaxcounty.gov/mountvernon/sites/mountvernon/files/Assets/Documents/PDF/Resource%20Packet%20Complete.pdf#page=51,2026-12-31
-Burlington,VT,fire,Burlington Fire Department,@Btvfire,https://www.burlingtonvt.gov/QuickLinks.aspx,2026-12-31
-South Burlington,VT,fire,South Burlington Fire Department,@sburlingtonfire,https://www.southburlingtonvt.gov/491/Contact-Information,2026-12-31
-Seattle,WA,fire medical,Seattle Fire Department,@SeattleFire,https://www.seattle.gov/documents/departments/fire/about/2024%20annual%20report_final_web.pdf#page=44,2026-12-31
-Milwaukee,WI,fire,Milwaukee Fire Department,@milfiredept,https://www.milwaukee.gov/ImageLibrary/User/jspitzer/LaurylsWebsiteDocuments/March_2010_Newsletter.pdf#page=3,2026-12-31
-Cabell County,WV,medical,Cabell County Emergency Medical Services,@cabellcountyems,https://www.ccems.org/,2026-12-31
-Charleston,WV,fire,Charleston Fire Department,@charlestonfdwv,https://charlestonfire.org/,2026-12-31
-Kanawha County,WV,emergency,Metro 911 of Kanawha County,@kanawhacoalerts,https://www.metro911.org/,2026-12-31
-Ohio County,WV,emergency,Wheeling-Ohio County Homeland Security and Emergency Management Agency,@OhioCountyWVEMA,https://www.ohiocountyemergency.com/,2026-12-31
-Putnam County,WV,emergency,Putnam County Office of Emergency Management,@putnam911oem,https://putnamcountywv.gov/emergency-management/,2026-12-31
-Wheeling,WV,emergency,Wheeling-Ohio County Homeland Security and Emergency Management Agency,@OhioCountyWVEMA,https://www.ohiocountyemergency.com/,2026-12-31
-Wheeling,WV,fire,Wheeling Fire Department,@WheelingFD,https://www.wheelingwv.gov/directory/Fire/fire-department-directory,2026-12-31
-Jackson,WY,fire medical,Jackson Hole Fire/EMS,@jhfireems,https://www.tetoncountywy.gov/DocumentCenter/View/36009/CWPPTeton_2024-fully-endorsed#page=89,2026-12-31
+locality,state,services,agency,handle,source,source_checked,evidence,post_date,post_url,review
+Anchorage,AK,emergency,Anchorage Office of Emergency Management,@Anchorage_OEM,https://www.muni.org/Documents/Departments/Emergency%20Management/Response%20Plans/MOA%20CEOP%20Signed%20-%20June%202026.pdf?t=202609101645160#page=182,2026-12-31,agency_publication,2026-12-29,https://x.com/Anchorage_OEM/status/2138034434536354017,
+Anchorage,AK,fire,Anchorage Fire Department,@afdinfo,https://www.muni.org/Departments/OEM/Documents/Anchorage%20Emergency%20Management%20Frequently%20Asked%20Questions%20letter%20size%20for%20website.pdf#page=3,2026-12-31,agency_publication,2022-05-21,https://x.com/afdinfo/status/1527842349354782723,
+Huntsville,AL,emergency,Huntsville-Madison County Emergency Management Agency,@HMCEMA,https://cityblog.huntsvilleal.gov/10-tips-for-severe-weather-preparation/,2026-12-31,agency_publication,2026-12-30,https://x.com/HMCEMA/status/2138316302259277861,
+Little Rock,AR,fire,Little Rock Fire Department,@littlerockfire,https://littlerock.gov/lrfd-urges-residents-to-keep-the-wreath-green/,2026-12-31,agency_publication,2020-07-20,https://x.com/littlerockfire/status/1285306346213183491,
+Phoenix,AZ,fire medical,Phoenix Fire Department,@PHXFire,https://www.phoenix.gov/content/dam/phoenix/cityclerksite/city-council-meeting-files/2023/230510001.pdf#page=42,2026-12-31,agency_publication,2026-12-29,https://x.com/PHXFire/status/2138032507455160572,
+Tucson,AZ,fire,Tucson Fire Department,@TucsonFireDept,https://www.tucsonaz.gov/Departments/Fire/TFD-Contact-Us,2026-12-31,agency_link,2026-12-25,https://x.com/TucsonFireDept/status/2136599168185704727,
+Los Angeles,CA,emergency,Los Angeles Emergency Management Department,@ReadyLA,https://emergency.lacity.gov/social-media,2026-12-31,agency_link,2026-12-31,https://x.com/ReadyLA/status/2138435436016222267,
+Los Angeles,CA,fire medical,Los Angeles Fire Department,@LAFD,https://lafd.org/about/about-lafd/contact,2026-12-31,agency_link,2026-12-31,https://x.com/LAFD/status/2138429886708548042,
+Oakland,CA,fire,Oakland Fire Department,@OaklandFireCA,https://www.oaklandca.gov/Public-Safety-Streets/Fire/EMSD/Ready-Oakland/Stay-Informed,2026-12-31,agency_link,2026-12-28,https://x.com/OaklandFireCA/status/2137381670735274131,
+Orange County,CA,fire,Orange County Fire Authority,@OCFireAuthority,https://ocfa.org/,2026-12-31,agency_link,2026-12-30,https://x.com/OCFireAuthority/status/2138307100224921826,
+Riverside County,CA,fire,CAL FIRE/Riverside County Fire Department,@CALFIRERRU,https://rvcfire.org/about-us/pio,2026-12-31,agency_link,2026-12-31,https://x.com/CALFIRERRU/status/2138470202731896942,
+Sacramento,CA,fire,Sacramento Fire Department,@SacFirePIO,https://www.cityofsacramento.gov/fire/Public-Information-Office,2026-12-31,agency_link,2026-12-23,https://x.com/SacFirePIO/status/2135783244419482101,
+San Bernardino County,CA,fire,San Bernardino County Fire Department,@SBCountyFire,https://sbcfire.org/,2026-12-31,agency_link,2026-12-31,https://x.com/SBCountyFire/status/2138425682594078724,
+San Diego,CA,fire medical,San Diego Fire-Rescue Department,@SDFD,https://sdfdpub.sandiego.gov/,2026-12-31,agency_link,2026-12-29,https://x.com/SDFD/status/2138014849447899467,
+San Francisco,CA,emergency,San Francisco Department of Emergency Management,@SF_emergency,https://www.sf.gov/sites/default/files/2023-06/AirQualityResourceSheet_05.01.2019.cleaned%20%281%29.pdf#page=3,2026-12-31,agency_publication,2026-12-30,https://x.com/SF_emergency/status/2138412314575700424,
+San Francisco,CA,fire medical,San Francisco Fire Department,@SFFDPIO,https://media.api.sf.gov/documents/Fireworks_Report.pdf#page=42,2026-12-31,agency_publication,2026-12-29,https://x.com/SFFDPIO/status/2138056600044921292,
+San Jose,CA,fire,San Jose Fire Department,@SJFD,https://www.sanjoseca.gov/Home/Components/News/News/6054/4699?backlist=%2F,2026-12-31,agency_publication,2026-12-26,https://x.com/SJFD/status/2136955773335028174,
+Ventura County,CA,fire,Ventura County Fire Department,@VCFD,https://vcfd.org/wp-content/uploads/2023/07/2023.06.27-Rescue_Ambulance_In_Service.pdf#page=1,2026-12-31,agency_publication,2026-11-18,https://x.com/VCFD/status/2123154634714091941,
+Aurora,CO,fire,Aurora Fire Rescue,@AuroraFireDpt,https://www.auroragov.org/blog/One.aspx?portalId=15378595&portletAction=browseGroupBlogs,2026-12-31,agency_publication,2026-12-29,https://x.com/AuroraFireDpt/status/2137723650623287735,
+Colorado Springs,CO,fire,Colorado Springs Fire Department,@CSFDPIO,https://coloradosprings.gov/fire-department,2026-12-31,agency_link,2026-12-28,https://x.com/CSFDPIO/status/2137614917142466734,
+Denver,CO,emergency,Denver Office of Emergency Management,@DenverOEM,https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Office-of-Emergency-Management/Alert-and-Warning?lang_update=639307723953322987,2026-12-31,agency_link,2026-11-05,https://x.com/DenverOEM/status/2118444509407121670,
+Denver,CO,fire,Denver Fire Department,@Denver_Fire,https://www.denvergov.org/files/assets/public/v/1/city-council/documents/d5/new-folder/rno-leadership-lunch-presentation-on-emergency-preparedness.pdf#page=10,2026-12-31,agency_publication,2026-12-15,https://x.com/Denver_Fire/status/2132635996911190467,
+Bridgeport,CT,fire,Bridgeport Fire Department,@BRIDGEPORTFIRE,https://www.bridgeportct.gov/sites/default/files/2025-08/Final%20School%20Year%20Activities%20Guide%2025-26.pdf#page=23,2026-12-31,agency_publication,2026-08-17,https://x.com/BRIDGEPORTFIRE/status/2089350007753253211,
+Washington,DC,emergency,DC Homeland Security and Emergency Management Agency,@DC_HSEMA,https://hsema.dc.gov/page/stay-informed,2026-12-31,agency_link,2026-12-30,https://x.com/DC_HSEMA/status/2138321738752512453,
+Washington,DC,fire medical,DC Fire and EMS,@DCFireEMS,https://fems.dc.gov/release/mayor-bowser-update-public-two-alarm-fire-6500-chillum-place-nw,2026-12-31,agency_link,2026-12-30,https://x.com/DCFireEMS/status/2138289419312378312,
+Dover,DE,fire,Dover Fire Department,@doverfire46,https://doverfire.org/contact-us/,2026-12-31,agency_link,2024-01-19,https://x.com/doverfire46/status/1748357327390929344,
+Sussex County,DE,emergency,Sussex County Emergency Management,@SussexCtyDE_EM,https://publicsafety.sussexcountyde.gov/sussex-county-reminds-public-to-prepare-for-winter-weather/,2026-12-31,agency_link,2026-12-26,https://x.com/SussexCtyDE_EM/status/2136941104406966638,
+Broward County,FL,emergency,Broward County Emergency Management,@ReadyBroward,https://www.broward.org/emergency/AllHazards,2026-12-31,agency_link,2026-12-30,https://x.com/ReadyBroward/status/2138394815247143133,
+Jacksonville,FL,emergency,Jacksonville Emergency Preparedness Division,@JaxReady,https://www.jacksonville.gov/mayor/public-affairs/social-media,2026-12-31,agency_link,2026-11-18,https://x.com/JaxReady/status/2123114226059252161,
+Jacksonville,FL,fire,Jacksonville Fire and Rescue Department,@THEJFRD,https://www.jacksonville.gov/mayor/public-affairs/social-media,2026-12-31,agency_link,2026-10-04,https://x.com/THEJFRD/status/2106886598335807806,
+Miami-Dade County,FL,fire,Miami-Dade Fire Rescue,@MiamiDadeFire,https://www.miamidade.gov/govaction/legistarfiles/Matters/Y2024/242205.pdf#page=120,2026-12-31,agency_publication,2026-12-30,https://x.com/MiamiDadeFire/status/2138379857385931194,
+Orange County,FL,fire,Orange County Fire Rescue,@OCFireRescue,https://www.orangecountyfl.net/Portals/0/Library/Emergency-Safety/docs/FY%2016-17%20Annual%20Report.pdf#page=20,2026-12-31,agency_publication,2026-11-19,https://x.com/OCFireRescue/status/2123530721234944135,
+Pinellas County,FL,emergency,Pinellas County Emergency Management,@PinellasEM,https://pinellas.gov/stay-informed,2026-12-31,agency_link,2026-12-30,https://x.com/PinellasEM/status/2138383170622119997,
+Tampa,FL,emergency,Tampa Office of Emergency Management,@AlertTampa,https://www.tampa.gov/emergency-management,2026-12-31,agency_link,2026-12-29,https://x.com/AlertTampa/status/2137932612559888668,
+Tampa,FL,fire,Tampa Fire Rescue,@TampaFireRescue,https://www.tampa.gov/info/social-media,2026-12-31,agency_link,2026-12-29,https://x.com/TampaFireRescue/status/2137950794775142766,
+Atlanta,GA,fire,Atlanta Fire Rescue Department,@ATLfirerescue,https://www.atlantaga.gov/Home/Components/News/News/3382/1338?arch=1&npage=6&seldept=7,2026-12-31,agency_publication,2026-12-25,https://x.com/ATLfirerescue/status/2136330367497875844,
+Cobb County,GA,fire,Cobb County Fire and Emergency Services,@CobbCountyFire,https://www.cobbcounty.gov/fire/contact-fire-department,2026-12-31,agency_link,2026-11-10,https://x.com/CobbCountyFire/status/2120131022318887303,
+Honolulu,HI,emergency,Honolulu Department of Emergency Management,@Oahu_DEM,https://dod.hawaii.gov/hiema/contact-us/,2026-12-31,agency_link,2026-12-29,https://x.com/Oahu_DEM/status/2137717921300238624,
+Maui County,HI,emergency,Maui Emergency Management Agency,@CoMaui_MEMA,https://dod.hawaii.gov/hiema/contact-us/,2026-12-31,agency_link,2026-09-01,https://x.com/CoMaui_MEMA/status/2094908180170215450,
+Polk County,IA,emergency,Polk County Emergency Management Agency,@PCEmrgManAgency,https://www.polkcountyiowa.gov/emergency-management/,2026-12-31,agency_link,2024-07-30,https://x.com/PCEmrgManAgency/status/1818299597686759791,personal_display_name
+Boise,ID,fire,Boise Fire Department,@BoiseFire,https://www.cityofboise.org/media/16878/fire-communityreport-2022-web.pdf#page=6,2026-12-31,agency_publication,2026-01-15,https://x.com/BoiseFire/status/2011863421797704191,
+Chicago,IL,emergency,Chicago Office of Emergency Management and Communications,@ChicagoOEMC,https://chicago.gov/content/city/en/depts/oem/provdrs/emerg_mang/news/2026/April/911EducationMonth2026.html,2026-12-31,agency_publication,2026-12-30,https://x.com/ChicagoOEMC/status/2138409799456833808,
+Chicago,IL,fire medical,Chicago Fire Department,@CFDMedia,https://chicago.gov/content/city/en/about/social-media-accounts.html,2026-12-31,agency_publication,2026-12-29,https://x.com/CFDMedia/status/2137985998151680320,
+Cook County,IL,emergency,Cook County Department of Emergency Management and Regional Security,@CookCountyEMRS,https://www.cookcountyil.gov/news/cook-county-kicks-national-preparedness-month,2026-12-31,agency_link,2026-12-28,https://x.com/CookCountyEMRS/status/2137549139189580055,
+Indianapolis,IN,fire,Indianapolis Fire Department,@IFD_NEWS,https://secure.in.gov/dhs/files/HR_Sept14.pdf#page=11,2026-12-31,agency_publication,2026-12-31,https://x.com/IFD_NEWS/status/2138521138145935871,
+Indianapolis,IN,medical,Indianapolis EMS,@indianapolisems,https://indianapolisems.org/contact,2026-12-31,agency_link,2026-12-29,https://x.com/indianapolisems/status/2137972095619383542,
+Olathe,KS,fire,Olathe Fire Department,@OlatheFire,https://www.olatheks.gov/residents/city-news/social-media,2026-12-31,agency_publication,2026-12-25,https://x.com/OlatheFire/status/2136471525876539467,
+Lexington,KY,emergency,Lexington Emergency Management,@lexkyem,https://www.bereadylexington.com/contact/,2026-12-31,agency_publication,2026-11-04,https://x.com/lexkyem/status/2117972894168801426,
+New Orleans,LA,emergency,New Orleans Office of Homeland Security and Emergency Preparedness,@nolaready,https://ready.nola.gov/,2026-12-31,agency_publication,2026-12-31,https://x.com/nolaready/status/2138446424312574185,
+Boston,MA,fire,Boston Fire Department,@BostonFire,https://www.boston.gov/ht/departments/fire-operations/how-become-firefighter,2026-12-31,agency_publication,2026-12-30,https://x.com/BostonFire/status/2138309701813281139,
+Boston,MA,medical,Boston EMS,@BOSTON_EMS,https://www.boston.gov/departments/emergency-medical-services,2026-12-31,agency_link,2026-12-24,https://x.com/BOSTON_EMS/status/2136080524485529954,
+Baltimore,MD,fire,Baltimore City Fire Department,@BaltimoreFire,https://fire.baltimorecity.gov/sites/default/files/BCFD%202020%20Annual%20Report%20B.A.%20April%201.pdf#page=39,2026-12-31,agency_publication,2026-12-30,https://x.com/BaltimoreFire/status/2138271716862210183,
+Howard County,MD,emergency,Howard County Office of Emergency Management,@HoCoOEM,https://www.howardcountymd.gov/police/technology-preparedness-bureau,2026-12-31,agency_link,2026-12-30,https://x.com/HoCoOEM/status/2138289017380917271,
+Howard County,MD,fire,Howard County Department of Fire and Rescue Services,@HCDFRS,https://www.howardcountymd.gov/fire-rescue/resource/hcdfrs-adopt-hydrant#page=2,2026-12-31,agency_publication,2026-12-27,https://x.com/HCDFRS/status/2136983200534601784,
+York County,ME,emergency,York County Emergency Management Agency,@yorkcountyema,https://www.yorkcountymaine.gov/post/york-county-cert-is-heartbeat-of-resilient-community,2026-12-31,agency_link,2026-12-30,https://x.com/yorkcountyema/status/2138390375773708470,
+Detroit,MI,fire,Detroit Fire Department,@DetroitFire,https://detroitmi.gov/departments/detroit-fire-department/dfd-leadership,2026-12-31,agency_link,2026-12-01,https://x.com/DetroitFire/status/2127827874476417240,
+Saint Paul,MN,fire,Saint Paul Fire Department,@stpaulfiredept,https://www.stpaul.gov/connect,2026-12-31,agency_link,2026-11-12,https://x.com/stpaulfiredept/status/2120929188685222320,
+St. Louis,MO,emergency,St. Louis City Emergency Management Agency,@CityEMA,https://www.stlouis-mo.gov/government/departments/mayor/news/important-information-regarding-cema-emergency-notifications.cfm,2026-12-31,agency_link,2026-12-12,https://x.com/CityEMA/status/2131824134275449104,
+St. Louis,MO,fire,St. Louis Fire Department,@STLFireDept,https://www.stlouis-mo.gov/fire/,2026-12-31,agency_link,2026-12-25,https://x.com/STLFireDept/status/2136493418951884875,
+Hinds County,MS,emergency,Hinds County Emergency Management,@HindsEOC,https://www.hindscountyms.com/departments/emergency-management,2026-12-31,agency_link,2026-12-30,https://x.com/HindsEOC/status/2138292357669728426,
+Gallatin County,MT,emergency,Gallatin County Emergency Management,@readygallatin,https://www.readygallatin.com/contact-us/,2026-12-31,agency_link,2022-02-18,https://x.com/readygallatin/status/1494683358571474954,
+Charlotte,NC,fire,Charlotte Fire Department,@CharlotteFD,https://www.charlottenc.gov/Public-Safety/Fire-Department,2026-12-31,agency_link,2026-12-31,https://x.com/CharlotteFD/status/2138442101247397972,
+Fargo,ND,fire,Fargo Fire Department,@FargoFireDept,https://download.fargond.gov/0/2014_report_draft_copy_1.pdf#page=41,2026-12-31,agency_publication,2026-12-11,https://x.com/FargoFireDept/status/2131518599168753704,
+Lincoln,NE,fire,Lincoln Fire and Rescue,@LNKFireRescue,https://www.lincoln.ne.gov/City/Departments/Fire,2026-12-31,agency_link,2026-11-16,https://x.com/LNKFireRescue/status/2122381427320717543,
+Nashua,NH,emergency,Nashua Office of Emergency Management,@NashuaOEM,https://nashuanh.gov/AgendaCenter/ViewFile/Agenda/_10072024-7343#page=24,2026-12-31,agency_publication,2026-07-03,https://x.com/NashuaOEM/status/2073024834519347573,
+Portsmouth,NH,fire,Portsmouth Fire Department,@portsmouthnhfd,https://files.portsmouthnh.gov/finance/bids/50-16.pdf#page=9,2026-12-31,agency_publication,2026-12-22,https://x.com/portsmouthnhfd/status/2135183802175726018,
+Hoboken,NJ,emergency,Hoboken Office of Emergency Management,@HobokenOEM,https://www.hobokennj.gov/departments/office-of-emergency-management,2026-12-31,agency_link,2026-12-29,https://x.com/HobokenOEM/status/2137944518678945954,
+Albuquerque,NM,fire,Albuquerque Fire Rescue,@abqfire,https://www.cabq.gov/fire/onlineservices,2026-12-31,agency_link,2025-04-20,https://x.com/abqfire/status/1913752835042476428,
+Las Vegas,NV,fire,Las Vegas Fire and Rescue,@lasvegasfd,https://www.lasvegasnevada.gov/News/Blog/Detail/las-vegas-bomb-squad,2026-12-31,agency_link,2026-10-13,https://x.com/lasvegasfd/status/2109813880276779139,
+Reno,NV,fire,Reno Fire Department,@RenoFireDept,https://reno.gov/community/media-center/social-media.php,2026-12-31,agency_publication,2026-10-20,https://x.com/RenoFireDept/status/2112628084168159608,
+New York City,NY,emergency,NYC Emergency Management,@nycemergencymgt,https://www.nyc.gov/site/weatherupdates/index.page,2026-12-31,agency_publication,2026-12-30,https://x.com/nycemergencymgt/status/2138411634594898310,
+New York City,NY,fire medical,New York City Fire Department,@FDNY,https://www.nyc.gov/site/fdny/news/p00716/fdny-launches-fdnyalerts-twitter-provide-real-time-24-hours-day-active-fdny,2026-12-31,agency_publication,2026-12-30,https://x.com/FDNY/status/2138379602779164880,
+Syracuse,NY,fire,Syracuse Fire Department,@syracusefire,https://www.syr.gov/Departments/Communications/Social-Media,2026-12-31,agency_link,2026-12-31,https://x.com/syracusefire/status/2138510137778229461,
+Cleveland,OH,fire,Cleveland Division of Fire,@clevelandfire,https://www.clevelandohio.gov/news/mayor-bibb-swears-anthony-p-luke-new-cleveland-fire-chief,2026-12-31,agency_publication,2026-12-21,https://x.com/clevelandfire/status/2135113661463306245,
+Oklahoma City,OK,fire,Oklahoma City Fire Department,@okcfd,https://www.okc.gov/Government/About-OKC/News/Social-Media,2026-12-31,agency_link,2026-12-04,https://x.com/okcfd/status/2128843884671520834,
+Tulsa,OK,fire,Tulsa Fire Department,@TulsaFire,https://www.cityoftulsa.org/connect/social-media/,2026-12-31,agency_link,2026-11-10,https://x.com/TulsaFire/status/2120241610856247434,
+Portland,OR,fire,Portland Fire and Rescue,@pdxfire,https://www.portland.gov/fire/join/get-notified-when-pfrs-application-period-opens,2026-12-31,agency_publication,2026-12-30,https://x.com/pdxfire/status/2138285021052227638,
+Philadelphia,PA,emergency,Philadelphia Office of Emergency Management,@PhilaOEM,https://hip.phila.gov/newsletters/crpn-newsletter/community-response-partner-network-air-quality-recommendations-52026/,2026-12-31,agency_link,2026-12-30,https://x.com/PhilaOEM/status/2138345220831932520,
+Philadelphia,PA,fire medical,Philadelphia Fire Department,@PhillyFireDept,https://www.phila.gov/media/20230706165653/OEM-Hazard-Mitigation-Plan-2022.pdf#page=108,2026-12-31,agency_publication,2026-12-27,https://x.com/PhillyFireDept/status/2137049896985165960,
+Pittsburgh,PA,emergency,Pittsburgh Department of Public Safety,@PghPublicSafety,https://www.pittsburghpa.gov/City-Government/City-Information/City-Press-Release-Archive/Public-Safety,2026-12-31,agency_link,2026-12-30,https://x.com/PghPublicSafety/status/2138345757367554534,
+Providence,RI,emergency,Providence Emergency Management Agency,@PEMA591,https://www.providenceri.gov/providence-residents-advised-prepare-hurricane-henri/,2026-12-31,agency_publication,,,unconfirmed
+Charleston,SC,fire,Charleston Fire Department,@charleston_fire,https://www.charleston-sc.gov/212/Fire-Department,2026-12-31,agency_publication,2026-12-30,https://x.com/charleston_fire/status/2138372137874239932,
+Columbia,SC,fire,Columbia-Richland Fire Department,@ColaFire,https://colafire.net/contact-us/,2026-12-31,agency_link,2026-12-30,https://x.com/ColaFire/status/2138367549033374081,
+Sioux Falls,SD,fire,Sioux Falls Fire Rescue,@SiouxFallsFire,https://www.siouxfalls.gov/health-safety/fire/about/operations,2026-12-31,agency_link,2026-12-11,https://x.com/SiouxFallsFire/status/2131530731293647036,
+Nashville,TN,emergency,Nashville Office of Emergency Management,@NashvilleEOC,https://www.nashville.gov/departments/government/social-media-center,2026-12-31,agency_publication,2026-12-22,https://x.com/NashvilleEOC/status/2135487472553353611,
+Nashville,TN,fire,Nashville Fire Department,@NashvilleFD,https://www.nashville.gov/departments/government/social-media-center,2026-12-31,agency_publication,2026-12-22,https://x.com/NashvilleFD/status/2135487471261499868,
+Arlington,TX,fire,Arlington Fire Department,@ArlingtonTxFire,https://www.arlingtontx.gov/Government/Contact-Us/Social-Media,2026-12-31,agency_link,2026-12-23,https://x.com/ArlingtonTxFire/status/2135570055643734402,
+Austin,TX,emergency,Austin Emergency Management,@AustinHSEM,https://www.austintexas.gov/emergency-management/active-emergency-information-hub,2026-12-31,agency_link,2026-12-30,https://x.com/AustinHSEM/status/2138326757984161958,
+Austin,TX,fire,Austin Fire Department,@austinfiredept,https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week,2026-12-31,agency_link,2026-12-30,https://x.com/austinfiredept/status/2138130383904407829,
+Austin,TX,medical,Austin-Travis County EMS,@ATCEMS,https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week,2026-12-31,agency_link,2026-12-27,https://x.com/ATCEMS/status/2137151529308377135,
+Dallas,TX,fire medical,Dallas Fire-Rescue,@DallasFireRes_q,https://dallascityhall.com/government/citymanager/Documents/FY%2020-21%20Memos/Taking-Care-of-Business_02052021.pdf#page=20,2026-12-31,agency_publication,2026-08-04,https://x.com/DallasFireRes_q/status/2084473769054052460,
+Fort Worth,TX,emergency,Fort Worth Office of Emergency Management,@fwoem,https://www.fortworthtexas.gov/departments/communications/social,2026-12-31,agency_link,2026-07-21,https://x.com/fwoem/status/2079590376587809160,
+Fort Worth,TX,fire,Fort Worth Fire Department,@fortworthfire,https://www.fortworthtexas.gov/departments/communications/social,2026-12-31,agency_link,2026-12-30,https://x.com/fortworthfire/status/2138272109671469438,
+Harris County,TX,emergency,Harris County Office of Homeland Security and Emergency Management,@ReadyHarris,https://www.readyharris.org/Newsroom/News-Releases/Ready-Harris-All-News-Releases/fourth-annual-em-impact-program,2026-12-31,agency_link,2026-12-30,https://x.com/ReadyHarris/status/2138331937219744049,
+Houston,TX,emergency,Houston Office of Emergency Management,@HoustonOEM,https://www.houstontx.gov/ldc/pdfs/Emergency_Management_Awareness.pdf#page=11,2026-12-31,agency_publication,2026-12-31,https://x.com/HoustonOEM/status/2138434554205729279,
+Houston,TX,fire medical,Houston Fire Department,@HoustonFire,https://www.houstontx.gov/twitter,2026-12-31,agency_link,2026-12-29,https://x.com/HoustonFire/status/2137991644339224614,
+Plano,TX,emergency,Plano Emergency Management,@PlanoEM,https://www.plano.gov/social-media,2026-12-31,agency_link,2026-12-25,https://x.com/PlanoEM/status/2136552580255711422,
+Travis County,TX,emergency,Travis County Emergency Services,@TravisCountyES,https://www.traviscountytx.gov/wam2025,2026-12-31,agency_link,2026-12-30,https://x.com/TravisCountyES/status/2138311310672568335,
+Salt Lake City,UT,emergency,Salt Lake City Emergency Management,@BeReadySLC,https://cloud.email.slc.gov/fd-05-24,2026-12-31,agency_publication,2026-07-22,https://x.com/BeReadySLC/status/2080008824195633454,
+Alexandria,VA,fire,Alexandria Fire Department,@AlexandriaVAFD,https://alexandriava.gov/sites/default/files/2022-12/2018%20AFD%20Annual%20Report.pdf#page=29,2026-12-31,agency_publication,2026-12-25,https://x.com/AlexandriaVAFD/status/2136476318799667439,
+Arlington County,VA,fire,Arlington County Fire Department,@ArlingtonVaFD,https://www.arlingtonva.us/About-Arlington/Newsroom/Articles/2026/Winter-Storm-January-2026?lang_update=639327037606075918,2026-12-31,agency_link,2026-12-25,https://x.com/ArlingtonVaFD/status/2136424392683135422,
+Fairfax County,VA,fire,Fairfax County Fire and Rescue Department,@ffxfirerescue,https://www.fairfaxcounty.gov/fire-ems/fire-and-rescue-news,2026-12-31,agency_link,2026-12-29,https://x.com/ffxfirerescue/status/2138048999365988675,
+Loudoun County,VA,fire,Loudoun County Fire and Rescue,@LoudounFire,https://www.loudoun.gov/4842/Social-Media-Central,2026-12-31,agency_link,2026-12-30,https://x.com/LoudounFire/status/2138370521578324477,
+Prince William County,VA,emergency,Prince William County Emergency Management,@readyPWC,https://www.pwcva.gov/engage-pwc/social-media,2026-12-31,agency_link,2026-12-29,https://x.com/readyPWC/status/2137972440483385774,
+Prince William County,VA,fire,Prince William County Fire and Rescue,@PWCFireRescue,https://www.pwcva.gov/engage-pwc/social-media,2026-12-31,agency_link,2026-10-23,https://x.com/PWCFireRescue/status/2113631533433032775,
+Virginia Beach,VA,fire,Virginia Beach Fire Department,@VirginiaBeachFD,https://virginiabeach.gov/connect/social-media,2026-12-31,agency_link,2026-12-29,https://x.com/VirginiaBeachFD/status/2137944160049013192,
+Virginia Beach,VA,medical,Virginia Beach EMS,@VBRescueEMS,https://virginiabeach.gov/connect/social-media,2026-12-31,agency_link,2026-12-25,https://x.com/VBRescueEMS/status/2136442856009015769,
+Burlington,VT,fire,Burlington Fire Department,@Btvfire,https://www.burlingtonvt.gov/QuickLinks.aspx,2026-12-31,agency_publication,2024-04-05,https://x.com/Btvfire/status/1776265482078752926,
+South Burlington,VT,fire,South Burlington Fire Department,@sburlingtonfire,https://www.southburlingtonvt.gov/491/Contact-Information,2026-12-31,agency_publication,2023-04-26,https://x.com/sburlingtonfire/status/1651212263271923716,affiliation_unclear
+Seattle,WA,fire medical,Seattle Fire Department,@SeattleFire,https://www.seattle.gov/departments,2026-12-31,agency_link,2026-12-31,https://x.com/SeattleFire/status/2138558721978716603,
+Tacoma,WA,fire,Tacoma Fire Department,@TacomaFire,https://tacoma.gov/tacoma-newsroom/,2026-12-31,agency_link,2026-12-30,https://x.com/TacomaFire/status/2138404677113008594,
+Milwaukee,WI,fire,Milwaukee Fire Department,@milfiredept,https://www.milwaukee.gov/ImageLibrary/User/jspitzer/LaurylsWebsiteDocuments/March_2010_Newsletter.pdf#page=3,2026-12-31,agency_publication,2026-11-24,https://x.com/milfiredept/status/2125356550797861369,
+Cabell County,WV,medical,Cabell County Emergency Medical Services,@cabellcountyems,https://www.ccems.org/,2026-12-31,agency_publication,2021-02-17,https://x.com/cabellcountyems/status/1362151914293501953,
+Charleston,WV,fire,Charleston Fire Department,@charlestonfdwv,https://charlestonfire.org/,2026-12-31,agency_publication,,,unconfirmed
+Kanawha County,WV,emergency,Metro 911 of Kanawha County,@kanawhacoalerts,https://www.metro911.org/,2026-12-31,agency_link,2026-12-30,https://x.com/kanawhacoalerts/status/2138405177040248935,
+Ohio County,WV,emergency,Wheeling-Ohio County Homeland Security and Emergency Management Agency,@OhioCountyWVEMA,https://www.ohiocountyemergency.com/,2026-12-31,agency_link,2025-07-25,https://x.com/OhioCountyWVEMA/status/1948784251744203099,
+Putnam County,WV,emergency,Putnam County Office of Emergency Management,@putnam911oem,https://putnamcountywv.gov/emergency-management/,2026-12-31,agency_link,2026-10-29,https://x.com/putnam911oem/status/2115791576626520183,
+Wheeling,WV,emergency,Wheeling-Ohio County Homeland Security and Emergency Management Agency,@OhioCountyWVEMA,https://www.ohiocountyemergency.com/,2026-12-31,agency_link,2025-07-25,https://x.com/OhioCountyWVEMA/status/1948784251744203099,
+Wheeling,WV,fire,Wheeling Fire Department,@WheelingFD,https://www.wheelingwv.gov/directory/Fire/fire-department-directory,2026-12-31,agency_link,2026-12-28,https://x.com/WheelingFD/status/2137568434124689736,
+Jackson,WY,fire medical,Jackson Hole Fire/EMS,@jhfireems,https://www.tetoncountywy.gov/DocumentCenter/View/36009/CWPPTeton_2024-fully-endorsed#page=89,2026-12-31,agency_publication,2022-08-30,https://x.com/jhfireems/status/1564452424194338816,
