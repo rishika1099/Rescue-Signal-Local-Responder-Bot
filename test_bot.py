@@ -7,10 +7,10 @@ from disaster import MODEL, LABELS, load_model, standardize, classify_tweet
 class RoutingTests(unittest.TestCase):
     def test_exact_latest(self):
         rows = [
-            dict(id_str="101", text="help #rescuesignal"),
-            dict(id=150, text="#RescueSignal", lang="fr"),
-            dict(id=140, text="#RescueSignalNow"),
-            dict(id=99, text="older #RescueSignal"),
+            dict(id_str="101", text="help #rescuesignalsos"),
+            dict(id=150, text="#RescueSignalSOS", lang="fr"),
+            dict(id=140, text="#RescueSignalSOSNow"),
+            dict(id=99, text="older #RescueSignalSOS"),
         ]
         for data in (rows, dict(data=rows), dict(statuses=list(reversed(rows)))):
             self.assertEqual(bot.get_recent_tweet(data, bot.HASHTAG)["id"], "101")
@@ -31,10 +31,10 @@ class RoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bot.get_recent_tweet([], "#one #two")
         with self.assertRaises(ValueError):
-            bot.get_recent_tweet(dict(text="#RescueSignal"), bot.HASHTAG)
+            bot.get_recent_tweet(dict(text="#RescueSignalSOS"), bot.HASHTAG)
 
     def test_reply_and_team(self):
-        post = dict(id="21", name="local", text="Flash flood #RescueSignal")
+        post = dict(id="21", name="local", text="Flash flood #RescueSignalSOS")
         with patch("bot.classify_tweet", return_value="flood") as classifier:
             out = bot.draft(post, bot.HASHTAG, None)
             classifier.assert_called_once_with("Flash flood", None)

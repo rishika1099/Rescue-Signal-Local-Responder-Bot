@@ -1,6 +1,6 @@
 # Rescue Signal
 
-Rescue Signal watches for **#RescueSignal** from any public author through X's filtered stream. It can also replay saved events offline. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
+Rescue Signal watches for **#RescueSignalSOS** from any public author through X's filtered stream. It can also replay saved events offline. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
 
 **Shadow mode only.** The monitor starts only when explicitly launched. It prints local JSON with `sent: false`. It cannot publish, reply, message agencies or dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
 
@@ -25,7 +25,7 @@ flowchart TB
 
 ## Shadow monitoring
 
-The default hashtag is `#RescueSignal`. Use `--hashtag '#RescueSignalPing'` to try a more distinctive name. A hashtag can be used by anyone. Treat every match as unverified.
+The default hashtag is `#RescueSignalSOS`. Use `--hashtag` to override it for a single run. A hashtag can be used by anyone. Treat every match as unverified.
 
 ### Offline replay
 
@@ -33,10 +33,16 @@ After [setup](#set-up), pipe one X API event per line to the monitor. This works
 
 ```sh
 python monitor.py replay <<'JSONL'
-{"data":{"id":"1","lang":"en","text":"Fire in Seattle, WA #RescueSignal"}}
-{"data":{"id":"2","lang":"en","text":"Flood in Austin, TX #rescuesignal"}}
+{"data":{"id":"1","lang":"en","text":"Fire in Seattle, WA #RescueSignalSOS"}}
+{"data":{"id":"2","lang":"en","text":"Flood in Austin, TX #rescuesignalsos"}}
 JSONL
 ```
+
+### Checking location offline
+
+Include the incident city and state or an explicit county and state in the text. Try `TEST ONLY. No emergency in Austin, TX. #RescueSignalSOS` in replay. The monitor recognizes `TEST ONLY` and returns `location_test` with `Austin, TX`, skipping classification and agency drafts. With only `Austin`, the location is ambiguous.
+
+X place metadata only screens for a known non-US country. The monitor does not use GPS coordinates, the author's profile or an IP address to locate an incident. A mentioned place can differ from the incident site.
 
 ### Connecting later
 
@@ -64,7 +70,10 @@ flowchart TD
     Seen -->|Yes| Skip
     Seen -->|No| Check{"English original or reply<br/>without a known foreign place?"}
     Check -->|No| Review["Review without a tag"]
-    Check -->|Yes| Model["Classify the message"]
+    Check -->|Yes| Test{"Marked TEST ONLY?"}
+    Test -->|Yes| Place["Check location only"]
+    Place --> Local
+    Test -->|No| Model["Classify the message"]
     Model --> Route{"Clear incident and supported US location?"}
     Route -->|No| Review
     Route -->|Yes| Recent{"Agency evidence still current?"}
@@ -106,7 +115,7 @@ Matching is case-insensitive and respects hashtag boundaries. The largest matchi
 
 ## Local responder tags
 
-A tweet that says `Need an ambulance in Austin, TX #RescueSignal` produces this **unsent** agency draft.
+A tweet that says `Need an ambulance in Austin, TX #RescueSignalSOS` produces this **unsent** agency draft.
 
 > @ATCEMS Unverified medical report in Austin, TX. For situational awareness only.
 

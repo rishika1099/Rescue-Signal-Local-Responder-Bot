@@ -9,7 +9,7 @@ import requests
 import monitor as m
 
 
-def event(uid="1", text="Fire in Seattle, WA #RescueSignal", **fields):
+def event(uid="1", text="Fire in Seattle, WA #RescueSignalSOS", **fields):
     return json.dumps(
         {
             "data": {"id": uid, "text": text, "lang": "en", **fields},
@@ -33,11 +33,11 @@ class ShadowTests(unittest.TestCase):
             b"bad",
             event("1", author_id="101"),
             event("1"),
-            event("2", "fire #RescueSignalNow"),
-            event("3", "fire #rescuesignal", author_id="102"),
-            event("4", "https://example.org/#RescueSignal"),
-            event("5", "fire #RescueSignal", entities={"hashtags": []}),
-            event("6", "truncated", note_tweet={"text": "fire #RescueSignal"}),
+            event("2", "fire #RescueSignalSOSNow"),
+            event("3", "fire #rescuesignalsos", author_id="102"),
+            event("4", "https://example.org/#RescueSignalSOS"),
+            event("5", "fire #RescueSignalSOS", entities={"hashtags": []}),
+            event("6", "truncated", note_tweet={"text": "fire #RescueSignalSOS"}),
             event("7").replace(b'"77"', b'"88"'),
         ]
         with patch("bot.classify_tweet", return_value="fire"), patch("monitor.log"):
@@ -67,6 +67,21 @@ class ShadowTests(unittest.TestCase):
         self.assertEqual([r["source_id"] for r in results], ["2"])
         classify.assert_called_once_with("fire", None)
 
+    def test_sos_location_replay(self):
+        lines = [
+            event("1", "TEST ONLY. No emergency in Austin, TX. #RescueSignalSOS"),
+            event("2", "TEST ONLY. No emergency in Austin. #RescueSignalSOS"),
+            event("3", "TEST ONLY. No emergency in Austin, TX. #RescueSignal"),
+        ]
+        with patch("bot.classify_tweet") as classify:
+            clear, ambiguous = m.monitor(lines, None)
+        classify.assert_not_called()
+        self.assertEqual(clear["location"], "Austin, TX")
+        self.assertEqual(clear["reason"], "test_only")
+        self.assertEqual(ambiguous["reason"], "ambiguous_city")
+        self.assertIsNone(clear["tagged_draft"])
+        self.assertIsNone(ambiguous["tagged_draft"])
+
     def test_manual_review(self):
         foreign = json.loads(event("3", geo={"place_id": "abc"}))
         foreign["includes"] = {"places": [{"id": "abc", "country_code": "CA"}]}
@@ -74,7 +89,7 @@ class ShadowTests(unittest.TestCase):
             event(lang="fr"),
             event("2", referenced_tweets=[{"type": "retweeted"}]),
             json.dumps(foreign),
-            event("4", "#RescueSignal"),
+            event("4", "#RescueSignalSOS"),
         ]
         with patch("bot.classify_tweet") as classify:
             results = list(m.monitor(lines, None))
@@ -97,7 +112,7 @@ class ShadowTests(unittest.TestCase):
         self.assertEqual(m.find_rule(session, install=True), "77")
         session.post.assert_called_once_with(
             m.RULES,
-            json={"add": [{"value": "#RescueSignal", "tag": "rescue-signal-shadow"}]},
+            json={"add": [{"value": "#RescueSignalSOS", "tag": "rescue-signal-shadow"}]},
             timeout=20,
             allow_redirects=False,
         )
@@ -106,7 +121,7 @@ class ShadowTests(unittest.TestCase):
         session = MagicMock()
         session.get.side_effect = [
             response(body={"meta": {"next_token": "next"}}),
-            response(body={"data": [{"value": "#rescuesignal", "id": "77"}]}),
+            response(body={"data": [{"value": "#rescuesignalsos", "id": "77"}]}),
         ]
         self.assertEqual(m.find_rule(session, True), "77")
         self.assertEqual(
