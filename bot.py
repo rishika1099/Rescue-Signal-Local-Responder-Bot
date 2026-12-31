@@ -10,6 +10,7 @@ from disaster import MODEL, LABELS, load_model, classify_tweet
 
 HASHTAG = "#RescueSignalSOS"
 DESKS = {
+    "extreme heat": "emergency management",
     "cyclone": "storm response",
     "earthquake": "urban search and rescue",
     "explosion": "fire and rescue",
@@ -30,9 +31,29 @@ def pattern(tag):
     return re.compile(r"(?<!\w)#" + re.escape(tag.lstrip("#")) + r"(?!\w)", re.I)
 
 
+def expanded_users(data):
+    return {
+        str(u["id"]): u.get("username")
+        for u in data.get("includes", {}).get("users", [])
+        if u.get("id")
+    }
+
+
+def author_name(row, users):
+    user = row.get("user") or {}
+    if not isinstance(user, dict):
+        raise ValueError("Invalid user object")
+    uid = row.get("author_id")
+    if uid and str(uid) in users:
+        return users[str(uid)]
+    return user.get("screen_name") or row.get("username")
+
+
 def get_recent_tweet(data, tag):
+    users = {}
     match = pattern(tag)
     if isinstance(data, dict):
+        users = expanded_users(data)
         data = data.get("statuses", data.get("data", [data]))
     if not isinstance(data, list):
         raise ValueError("Expected an array of archived tweets")
@@ -50,10 +71,7 @@ def get_recent_tweet(data, tag):
         uid = str(row.get("id_str") or row.get("tweet_id") or row.get("id") or "")
         if not re.fullmatch(r"[1-9][0-9]{0,18}", uid):
             raise ValueError("A matching tweet needs its original decimal ID")
-        user = row.get("user") or {}
-        if not isinstance(user, dict):
-            raise ValueError("Invalid user object")
-        name = user.get("screen_name") or row.get("username")
+        name = author_name(row, users)
         matches.append(dict(id=uid, text=text, name=name))
     return max(matches, key=lambda r: int(r["id"]), default=None)
 
@@ -65,12 +83,7 @@ def draft(post, tag, assets):
     if not body:
         return dict(status="empty_message", sent=False)
     label = classify_tweet(body, assets)
-    handle = post["name"]
-    prefix = (
-        f"@{handle} "
-        if isinstance(handle, str) and re.fullmatch(r"[A-Za-z0-9_]{1,15}", handle)
-        else ""
-    )
+    routing = route(body, label, post.get("name") or "")
     return dict(
         status="pending_review",
         sent=False,
@@ -78,13 +91,13 @@ def draft(post, tag, assets):
         class_id=LABELS.index(label),
         reply=dict(
             in_reply_to_status_id=post["id"],
-            text=f"{prefix}Your {label} report has been flagged for review. No emergency service has been contacted. For immediate help in the US, call 911.",
+            text=f"Your {label} report has been flagged for review. No emergency service has been contacted. For immediate help in the US, call 911.",
         ),
         notification=dict(
             suggested_team=DESKS[label],
             source_id=post["id"],
             report=body,
-            **route(body, label),
+            **routing,
         ),
     )
 

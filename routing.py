@@ -8,9 +8,10 @@ import re
 from urllib.parse import urlsplit
 
 import geonamescache
-from disaster import CUES, clean
+from disaster import incident_cues, clean
 
 SERVICES = {
+    "extreme heat": "emergency",
     "fire": "fire",
     "explosion": "fire",
     "medical": "medical",
@@ -150,10 +151,26 @@ def geography():
     return cities, states
 
 
+@lru_cache
+def city_tags():
+    """Only expand a compact hashtag when its spelling has one interpretation."""
+    cities, _ = geography()
+    forms = {}
+    for name in cities.keys() | ALIASES.keys():
+        forms.setdefault(name.replace(" ", ""), set()).add(name)
+    return {key: next(iter(names)) for key, names in forms.items() if len(names) == 1}
+
+
 def location(text):
     """Match longest city first. Require state for names with multiple US matches."""
     cities, states = geography()
     text = re.sub(r"\bD\.C\.?", "DC", clean(text), flags=re.I)
+    text = re.sub(
+        r"(?<!\w)#(\w+)",
+        lambda m: "#" + city_tags().get(m[1].casefold().replace("_", ""), m[1]),
+        text,
+    )
+    text = re.sub(r"(?<=\w)['’]s\b", "", text, flags=re.I)
     words = list(re.finditer(r"[\w'-]+", text))
 
     def phrase(i, n):
@@ -191,7 +208,9 @@ def location(text):
                     i += n
                     break
         hint = re.search(
-            r"(?:^|\b(?:in|at|near|from|to|outside|and|or)|[#:/])\s*$", before, re.I
+            r"(?:^|\b(?:in|at|near|from|to|outside|and|or|across|throughout|including|affecting|for)|[#:/📍])\s*$",
+            before,
+            re.I,
         )
         if name.endswith(" county") and not state:
             return None, "ambiguous_county"
@@ -199,7 +218,7 @@ def location(text):
             continue
         if (
             SUFFIX.match(after)
-            or REMOTE.search(before)
+            or REMOTE.search(before.rstrip("#"))
             or re.search(r"\b(?:county|suburbs|outskirts) of\s*$", before, re.I)
             or re.match(
                 r"\s*,?\s*(?:Canada|Mexico|UK|Australia|Ontario|British Columbia)\b",
@@ -262,7 +281,7 @@ def utc_today():
     return datetime.now(timezone.utc).date()
 
 
-def route(text, label):
+def route(text, label, author=None):
     place, reason = location(text)
     result = dict(
         service=None,
@@ -282,13 +301,27 @@ def route(text, label):
     city, state = place
     result["location"] = f"{city}, {state}"
     words = " ".join(re.findall("[a-z]+", clean(text).lower()))
-    cues = {k for k, v in CUES.items() if re.search(r"\b(?:" + v + r")s?\b", words)}
+    entry = directory().get((city, state, SERVICES.get(label)))
+    if entry:
+        if author is not None and (
+            not isinstance(author, str)
+            or not re.fullmatch(r"@?[a-zA-Z0-9_]{1,15}", author)
+        ):
+            result["reason"] = "unknown_author"
+            return result
+        target = entry["handle"].casefold()
+        if isinstance(author, str) and "@" + author.lstrip("@").casefold() == target:
+            result["reason"] = "original_author"
+            return result
+        if target in re.findall(r"(?<!\w)@[a-z0-9_]+", text.casefold()):
+            result["reason"] = "already_mentioned"
+            return result
+    cues = incident_cues(text)
     if cues != {label} or re.search(
         r"\b(?:no|not|drill|test|hoax|fake|yesterday|resolved|false alarm)\b", words
     ):
         result["reason"] = "review_incident"
         return result
-    entry = directory().get((city, state, SERVICES.get(label)))
     if entry is None:
         result["reason"] = "no_verified_route"
         return result

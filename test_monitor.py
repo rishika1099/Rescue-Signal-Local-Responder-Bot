@@ -194,7 +194,7 @@ class LiveSelfTest(unittest.TestCase):
         self.classify = self.enterContext(
             patch("bot.classify_tweet", return_value="fire")
         )
-        self.valid = event("45", self.scenario, author_id="123")
+        self.valid = event("45", self.scenario, author_id="123", username="Tester")
 
     def run_live(self, *lines):
         m.live_test(lines, None, "77", m.HASHTAG, self.user)
@@ -401,6 +401,43 @@ class URLPreviewTests(unittest.TestCase):
                 "html": f'<blockquote class="twitter-tweet"><p lang="{lang}">{text}</p>Chicago, IL</blockquote><script>flood</script>',
             }
         )
+
+    @patch("monitor.load_model", return_value=None)
+    def test_author_and_mentions(self, model):
+        for profile, mention, reason in [
+            ("NYCEmergencyMgt", "", "original_author"),
+            ("someone", "@NYCEmergencyMgt.", "already_mentioned"),
+            ("someone", "@NYCEmergencyMgtX", "review_tag"),
+        ]:
+            with self.subTest(reason=reason):
+                self.embed("Excessive heat in NYC " + mention)
+                self.client.get.return_value.json.return_value["author_url"] = (
+                    "https://x.com/" + profile
+                )
+                result = m.url_preview(self.url)
+                self.assertEqual(result["reason"], reason)
+                self.assertEqual(bool(result["would_tag"]), reason == "review_tag")
+                self.assertFalse(result["sent"])
+                self.client.post.assert_not_called()
+
+    def test_shadow_author_expansion(self):
+        row = json.loads(
+            event("4", "Heat advisory for NYC #RescueSignalSOS", author_id="123")
+        )
+        for users, expected in [
+            (
+                [
+                    {"id": "321", "username": "other"},
+                    {"id": "123", "username": "nycemergencymgt"},
+                ],
+                "original_author",
+            ),
+            ([{"id": "321", "username": "other"}], "unknown_author"),
+        ]:
+            row["includes"] = {"users": users}
+            (result,) = m.monitor([json.dumps(row).encode()], None)
+            self.assertEqual(result["reason"], expected)
+            self.assertIsNone(result["tagged_draft"])
 
     def test_url_cli_without_credentials_or_hashtag(self):
         self.embed(

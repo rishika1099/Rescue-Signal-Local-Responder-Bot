@@ -129,4 +129,17 @@ def fetch_post(value):
     text = " ".join("".join(parser.parts).split())
     if not parser.complete or not text:
         raise PostLookupError("No readable text in the public embed. Use a text post.")
-    return {"id": uid, "text": text, "name": None}, parser.language
+    # Never use the caller's URL as proof of authorship.
+    profile = data.get("author_url")
+    if profile is not None:
+        match = re.fullmatch(
+            r"https?://(?:www\.)?(?:twitter|x)\.com/([a-z0-9_]{1,15})/?",
+            str(profile),
+            re.I,
+        )
+        author = match[1] if match else None
+    else:
+        author = urlsplit(data["url"]).path.split("/")[1]
+    if not author or author.casefold() == "i":
+        raise PostLookupError("Could not verify the post author.")
+    return {"id": uid, "text": text, "name": author}, parser.language

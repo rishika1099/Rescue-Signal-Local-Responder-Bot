@@ -104,6 +104,41 @@ class LocalAgencyTests(unittest.TestCase):
                 self.assertIsNone(location(text)[0])
         self.assertEqual(location("Fire in Brush, CO")[0], ("Brush", "CO"))
 
+    def test_compact_locations(self):
+        for text in [
+            "Fire #SanFrancisco",
+            "Fire across San Francisco",
+            "Fire 📍 San Francisco's waterfront",
+        ]:
+            self.assertEqual(location(text)[0], ("San Francisco", "CA"))
+        for text in [
+            "Fire near #SanFrancisco",
+            "Fire #SanFrancisco and #Seattle",
+            "Fire #NYCwx",
+            "Fire #SanFrancisco, TX",
+        ]:
+            self.assertIsNone(location(text)[0])
+
+    def test_heat_and_medical_review(self):
+        from disaster import classify_tweet, incident_cues
+
+        for cue in [
+            "heat wave",
+            "ExtremeHeat",
+            "heat advisory",
+            "excessive heat",
+            "cooling centers will be open",
+        ]:
+            text = cue + " in NYC"
+            self.assertEqual(classify_tweet(text, None), "extreme heat")
+            self.assertEqual(route(text, "extreme heat")["handle"], "@nycemergencymgt")
+        self.assertFalse(incident_cues("Miami Heat game"))
+        self.assertEqual(
+            classify_tweet("Heat stroke during a heat wave", None), "medical"
+        )
+        for text in ["No extreme heat in NYC", "Fire during heat wave in NYC"]:
+            self.assertEqual(route(text, "extreme heat")["reason"], "review_incident")
+
     def test_category_changes_recipient(self):
         for word, label, account in [
             ("ambulance", "medical", "@ATCEMS"),
