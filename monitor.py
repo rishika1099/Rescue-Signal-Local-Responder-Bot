@@ -1,4 +1,4 @@
-"""Shadow-only X filtered stream. Replay never needs credentials or a network."""
+"""X filtered stream with shadow monitoring and a one-shot self-test. Replay never needs credentials or a network."""
 
 import argparse
 from collections import deque
@@ -12,12 +12,12 @@ import requests
 
 from bot import HASHTAG, draft, pattern
 from disaster import load_model
-from routing import location
+from routing import directory, location
 
 STREAM = "https://api.x.com/2/tweets/search/stream"
 RULES = STREAM + "/rules"
 FIELDS = {
-    "tweet.fields": "created_at,lang,entities,note_tweet,geo,referenced_tweets",
+    "tweet.fields": "author_id,created_at,lang,entities,note_tweet,geo,referenced_tweets",
     "expansions": "geo.place_id",
     "place.fields": "country_code",
 }
@@ -101,7 +101,7 @@ def stream_lines(session):
                     wait = delay
                 else:
                     check_status(response)
-                    log("Shadow stream connected.")
+                    log("Filtered stream connected.")
                     for line in response.iter_lines(chunk_size=1):
                         delay = wait = 5
                         yield line
@@ -167,22 +167,26 @@ def parse_event(event, rule_id, tag):
     return {"id": uid, "text": text, "name": None}, reason
 
 
+def events(lines, rule_id, tag):
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+            item = parse_event(event, rule_id, tag)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            log("Skipped malformed stream event.")
+            continue
+        if item:
+            yield event["data"], *item
+
+
 def monitor(lines, assets, rule_id=None, capacity=10000, tag=HASHTAG):
     """Keep a bounded ID cache across reconnects. Never output the user's text."""
     tag = hashtag(tag)
     recent = deque()
     seen = set()
-    for line in lines:
-        if not line.strip():
-            continue
-        try:
-            item = parse_event(json.loads(line), rule_id, tag)
-        except (ValueError, KeyError, TypeError, AttributeError):
-            log("Skipped malformed stream event.")
-            continue
-        if not item:
-            continue
-        post, reason = item
+    for _, post, reason in events(lines, rule_id, tag):
         uid = post["id"]
         if uid in seen:
             continue
@@ -197,7 +201,9 @@ def monitor(lines, assets, rule_id=None, capacity=10000, tag=HASHTAG):
             status="pending_review",
             reason=reason,
         )
-        if not reason and re.search(r"\btest only\b", post["text"], re.I):
+        if not reason and TEST_PREFIX.match(post["text"].strip()):
+            result.update(test_preview(post, tag, assets))
+        elif not reason and re.search(r"\btest only\b", post["text"], re.I):
             place, issue = location(pattern(tag).sub(" ", post["text"]))
             result.update(
                 status="location_test",
@@ -221,9 +227,117 @@ def monitor(lines, assets, rule_id=None, capacity=10000, tag=HASHTAG):
         yield result
 
 
+TEST_PREFIX = re.compile(r"^TEST ONLY[.] No emergency[.]\s+Simulated\s+", re.I)
+
+
+def test_preview(post, tag, assets):
+    scenario = re.sub(r"@[A-Za-z0-9_]+", " ", TEST_PREFIX.sub("", post["text"].strip()))
+    result = draft(dict(post, text=scenario), tag, assets)
+    notice = result.get("notification") or {}
+    return dict(
+        status="preview",
+        sent=False,
+        source_id=post["id"],
+        category=result.get("category"),
+        location=notice.get("location"),
+        would_tag=notice.get("handle"),
+        agency=notice.get("agency"),
+        source=notice.get("source"),
+        reason=notice.get("reason", result["status"]),
+    )
+
+
+def self_account(user):
+    with user.get(
+        "https://api.x.com/2/users/me", timeout=20, allow_redirects=False
+    ) as response:
+        check_status(response)
+        data = response.json().get("data") or {}
+    uid, name = data.get("id"), data.get("username")
+    if not (
+        isinstance(uid, str)
+        and re.fullmatch(r"[1-9][0-9]{0,19}", uid)
+        and isinstance(name, str)
+        and re.fullmatch(r"[A-Za-z0-9_]{1,15}", name)
+    ):
+        raise MonitorError("Could not verify the signed-in X account.")
+    handle = "@" + name
+    if any(
+        entry["handle"].casefold() == handle.casefold()
+        for entry in directory().values()
+    ):
+        raise MonitorError("Use a personal test account outside the agency directory.")
+    return uid, handle
+
+
+def live_test(lines, assets, rule_id, tag, user):
+    """Respond once to the authenticated user's explicitly marked self-mention."""
+    owner, handle = self_account(user)
+    log(
+        f"Live test armed for {handle}. One qualifying post will trigger a public self-reply."
+    )
+    log(
+        f"Example: TEST ONLY. No emergency. Simulated fire in Austin, TX. {handle} {tag}"
+    )
+    for row, post, reason in events(lines, rule_id, tag):
+        if (
+            reason
+            or row.get("author_id") != owner
+            or row.get("referenced_tweets")
+            or row.get("in_reply_to_user_id")
+        ):
+            continue
+        text = post["text"].strip()
+        mentions = re.findall(r"@[A-Za-z0-9_]+", text)
+        if (
+            not TEST_PREFIX.match(text)
+            or text.count("@") != 1
+            or not mentions
+            or mentions[0].casefold() != handle.casefold()
+        ):
+            continue
+        preview = dict(
+            test_preview(post, tag, assets), mode="live-test", test_recipient=handle
+        )
+        print(json.dumps(preview), flush=True)
+        if not preview["would_tag"]:
+            log("No eligible agency for this scenario. No reply attempted.")
+            return
+        # Never interpolate the original message, location or agency into the public reply.
+        payload = {
+            "text": f"{handle} Rescue Signal self-test complete. No emergency. No responders contacted.",
+            "reply": {"in_reply_to_tweet_id": post["id"]},
+        }
+        try:
+            with user.post(
+                "https://api.x.com/2/tweets",
+                json=payload,
+                timeout=20,
+                allow_redirects=False,
+            ) as response:
+                if 400 <= response.status_code < 500:
+                    check_status(response)
+                if response.status_code not in (200, 201):
+                    raise ValueError
+                reply_id = response.json()["data"]["id"]
+                if not isinstance(reply_id, str) or not reply_id.isdecimal():
+                    raise ValueError
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            raise MonitorError(
+                "Reply delivery unknown. Check your account before another attempt."
+            ) from None
+        print(
+            json.dumps(dict(preview, status="posted", sent=True, reply_id=reply_id)),
+            flush=True,
+        )
+        return
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("replay", "install-rule", "watch"))
+    parser.add_argument(
+        "command", choices=("replay", "install-rule", "watch", "live-test")
+    )
     parser.add_argument(
         "--hashtag",
         type=hashtag,
@@ -239,6 +353,12 @@ def main():
         token = os.environ.get("X_BEARER_TOKEN", "").strip()
         if not token:
             parser.error("Set X_BEARER_TOKEN in the environment.")
+        if args.command == "live-test":
+            user_token = os.environ.get("X_USER_ACCESS_TOKEN", "").strip()
+            if not user_token or user_token == token:
+                parser.error(
+                    "Set a separate OAuth 2.0 X_USER_ACCESS_TOKEN for live-test."
+                )
         with requests.Session() as session:
             session.headers["Authorization"] = "Bearer " + token
             if args.command == "install-rule":
@@ -246,6 +366,13 @@ def main():
                 return
             assets = load_model()
             rule_id = find_rule(session, tag=args.hashtag)
+            if args.command == "live-test":
+                with requests.Session() as user:
+                    user.headers["Authorization"] = "Bearer " + user_token
+                    live_test(
+                        stream_lines(session), assets, rule_id, args.hashtag, user
+                    )
+                return
             for result in monitor(
                 stream_lines(session), assets, rule_id, tag=args.hashtag
             ):
