@@ -108,10 +108,13 @@ Look for `agency`, `would_tag` and `source` in the local JSON. This example sele
 
 ### Authorize and run later
 
-1. In the [X Developer Console](https://developer.x.com/), configure an app with filtered stream and post creation access. Review usage limits and charges. Set the app bearer token in `X_BEARER_TOKEN`.
-2. Enable OAuth 2.0 user authentication. Authorize your personal account with the [authorization code flow with PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code) and [scopes](https://docs.x.com/fundamentals/authentication/guides/v2-authentication-mapping) `tweet.read`, `users.read` and `tweet.write`. Supply the resulting user access token in `X_USER_ACCESS_TOKEN`. The CLI expects an existing token and does not run the OAuth login or refresh tokens. Keep both tokens private.
-3. Stop any existing watch session for this app. Run `python monitor.py install-rule` once for the hashtag, then `python monitor.py live-test`. Check the handle returned by [X account lookup](https://docs.x.com/x-api/users/get-my-user). Press Ctrl+C to cancel before posting.
-4. After the stream connects, use the sample shown in your terminal with your actual handle. Keep the test disclaimer. Use a fictional scenario and a city, without a private address or any other mentions.
+1. In the [X Developer Console](https://developer.x.com/), enable OAuth 2.0 and register `http://127.0.0.1:8080/callback` exactly. Set `X_CLIENT_ID` or put the Client ID alone in the ignored file `data/x-client-id`.
+2. For a Web App, Automated App or Bot, run `python monitor.py auth-check --confidential` and enter the client secret at the hidden terminal prompt. For a Native App, run `python monitor.py auth-check`. Approve the browser login on the same computer within three minutes. This requests read access, shows the authenticated handle and exits without opening a stream or posting.
+3. Before a live test, check pricing and access for filtered streaming and post creation. Set `X_BEARER_TOKEN` to the separate app bearer token. Stop other watch sessions for the app and run `python monitor.py install-rule` once per hashtag.
+4. When ready to publish a self-reply, run `python monitor.py live-test --confidential` for a confidential app or `python monitor.py live-test` for a Native App. Browser login uses [OAuth 2.0 with PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code) and requests [scopes](https://docs.x.com/fundamentals/authentication/guides/v2-authentication-mapping) `tweet.read`, `users.read` and `tweet.write`. Tokens stay in memory. To supply an existing user token instead, set `X_USER_ACCESS_TOKEN` and omit `--confidential`.
+5. Check the handle returned by [X account lookup](https://docs.x.com/x-api/users/get-my-user). After the stream connects, use the sample shown in your terminal with your actual handle. Keep the test disclaimer. Use a fictional scenario and a city, without a private address or any other mentions. Press Ctrl+C to cancel before posting.
+
+Keep secrets out of command arguments, screenshots and source files. Rotate exposed secrets in the developer console.
 
 Example public reply with a placeholder handle
 

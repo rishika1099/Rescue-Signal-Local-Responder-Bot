@@ -10,6 +10,7 @@ import time
 
 import requests
 
+from x_login import login, LoginError
 from bot import HASHTAG, draft, pattern
 from disaster import load_model
 from routing import directory, location
@@ -336,7 +337,8 @@ def live_test(lines, assets, rule_id, tag, user):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("replay", "install-rule", "watch", "live-test")
+        "command",
+        choices=("replay", "install-rule", "watch", "auth-check", "live-test"),
     )
     parser.add_argument(
         "--hashtag",
@@ -344,18 +346,33 @@ def main():
         default=HASHTAG,
         help=f"One exact hashtag (default {HASHTAG})",
     )
+    parser.add_argument(
+        "--confidential",
+        action="store_true",
+        help="Prompt privately for a Web App or Bot client secret",
+    )
     args = parser.parse_args()
+    if args.confidential and args.command not in ("auth-check", "live-test"):
+        parser.error("--confidential is for auth-check and live-test only.")
     try:
         if args.command == "replay":
             for result in monitor(sys.stdin.buffer, load_model(), tag=args.hashtag):
                 print(json.dumps(result), flush=True)
+            return
+        if args.command == "auth-check":
+            with requests.Session() as user:
+                user.headers["Authorization"] = "Bearer " + login(
+                    confidential=args.confidential
+                )
+                _, handle = self_account(user)
+                print(f"Authorized {handle}. No stream or post requested.")
             return
         token = os.environ.get("X_BEARER_TOKEN", "").strip()
         if not token:
             parser.error("Set X_BEARER_TOKEN in the environment.")
         if args.command == "live-test":
             user_token = os.environ.get("X_USER_ACCESS_TOKEN", "").strip()
-            if not user_token or user_token == token:
+            if user_token == token:
                 parser.error(
                     "Set a separate OAuth 2.0 X_USER_ACCESS_TOKEN for live-test."
                 )
@@ -367,6 +384,8 @@ def main():
             assets = load_model()
             rule_id = find_rule(session, tag=args.hashtag)
             if args.command == "live-test":
+                if args.confidential or not user_token:
+                    user_token = login(write=True, confidential=args.confidential)
                 with requests.Session() as user:
                     user.headers["Authorization"] = "Bearer " + user_token
                     live_test(
@@ -379,7 +398,7 @@ def main():
                 print(json.dumps(result), flush=True)
     except KeyboardInterrupt:
         log("Stopped.")
-    except MonitorError as exc:
+    except (LoginError, MonitorError) as exc:
         parser.error(str(exc))
     except (requests.RequestException, ValueError, KeyError, OSError):
         parser.error("Check the local model, network and X API configuration.")
