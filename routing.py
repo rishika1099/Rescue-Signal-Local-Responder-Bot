@@ -1,0 +1,210 @@
+"""Resolve a place mention to a sourced agency draft. Never contact a service."""
+
+import csv
+from functools import lru_cache
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+
+import geonamescache
+from disaster import CUES, clean
+
+SERVICES = {
+    "fire": "fire",
+    "explosion": "fire",
+    "medical": "medical",
+    "flood": "emergency",
+    "hurricane": "emergency",
+    "tornado": "emergency",
+    "cyclone": "emergency",
+    "typhoon": "emergency",
+    "earthquake": "emergency",
+    "volcano": "emergency",
+}
+NYC = ("New York City", "NY")
+ALIASES = {"nyc": NYC, "new york city": NYC, "washington dc": ("Washington", "DC")}
+BOROUGHS = {
+    "brooklyn",
+    "bronx",
+    "the bronx",
+    "queens",
+    "manhattan",
+    "staten island",
+    "new york",
+}
+SUFFIX = re.compile(
+    r"^\s+(?:county|area|metro|region|suburbs?|road|rd|st|street|ave|avenue|dr|drive|blvd|boulevard|airport|highway|university|border|state|heights|beach)\b",
+    re.I,
+)
+REMOTE = re.compile(
+    r"\b(?:outside(?: of)?|near(?:by)?|live in|based in|watching in|traveling to|visiting from|towards?|from|leaving|heading to|not in|south of|north of|west of|east of|just past)\s*$",
+    re.I,
+)
+
+
+@lru_cache
+def directory():
+    index = {}
+    with Path(__file__).with_name("agencies.csv").open(
+        encoding="utf-8", newline=""
+    ) as f:
+        for row in csv.DictReader(f):
+            source = urlsplit(row["source"])
+            if not (
+                re.fullmatch(r"@[a-zA-Z0-9_]{1,15}", row["handle"])
+                and source.scheme == "https"
+                and source.hostname
+                and (
+                    source.hostname.endswith(".gov")
+                    or source.hostname
+                    in {"lafd.org", "dallascityhall.com", "www.denvergov.org"}
+                )
+            ):
+                raise ValueError("Invalid agency directory entry")
+            for service in row["services"].split():
+                key = (row["city"], row["state"], service)
+                if key in index or service not in SERVICES.values():
+                    raise ValueError("Invalid or duplicate route")
+                index[key] = {k: row[k] for k in ("agency", "handle", "source")}
+    return index
+
+
+@lru_cache
+def geography():
+    geo = geonamescache.GeonamesCache(min_city_population=1000)
+    states = {v["name"].casefold(): k for k, v in geo.get_us_states().items()}
+    states.update({k.lower(): k for k in list(states.values())})
+    cities = {}
+    for c in geo.get_cities().values():
+        if c["countrycode"] == "US":
+            cities.setdefault(c["name"].casefold(), {})[c["admin1code"]] = c["name"]
+    for name in BOROUGHS:
+        cities.setdefault(name, {})["NY"] = "New York City"
+    return cities, states
+
+
+def location(text):
+    """Match longest city first. Require state for names with multiple US matches."""
+    cities, states = geography()
+    text = re.sub(r"\bD\.C\.?", "DC", clean(text), flags=re.I)
+    words = list(re.finditer(r"[\w'-]+", text))
+
+    def phrase(i, n):
+        if i + n > len(words):
+            return ""
+        return text[words[i].start() : words[i + n - 1].end()].casefold()
+
+    found = set()
+    i = 0
+    while i < len(words):
+        name = next(
+            (
+                phrase(i, n)
+                for n in range(5, 0, -1)
+                if phrase(i, n) in cities or phrase(i, n) in ALIASES
+            ),
+            None,
+        )
+        if name is None:
+            i += 1
+            continue
+        start = words[i].start()
+        i += len(name.split())
+        end = words[i - 1].end()
+        before, after = text[:start], text[end:]
+        state = None
+        if i < len(words) and re.fullmatch(r"\s*,?\s*", text[end : words[i].start()]):
+            for n in (3, 2, 1):
+                token = phrase(i, n)
+                if token in states and (
+                    token not in {"in", "or", "me", "hi", "ok", "id"}
+                    or words[i].group().isupper()
+                ):
+                    state = states[token]
+                    i += n
+                    break
+        hint = re.search(
+            r"(?:^|\b(?:in|at|near|from|to|outside|and|or)|[#:/])\s*$", before, re.I
+        )
+        if not state and name not in ALIASES and not hint:
+            continue
+        if (
+            SUFFIX.match(after)
+            or REMOTE.search(before)
+            or re.search(r"\b(?:county|suburbs|outskirts) of\s*$", before, re.I)
+            or re.match(
+                r"\s*,?\s*(?:Canada|Mexico|UK|Australia|Ontario|British Columbia)\b",
+                after,
+                re.I,
+            )
+        ):
+            return None, "uncertain_location"
+        if name in ALIASES:
+            city, code = ALIASES[name]
+            if state and code != state:
+                return None, "conflicting_state"
+        else:
+            options = cities[name]
+            if not state and (
+                len(options) != 1
+                or name in BOROUGHS
+                or name
+                in {
+                    "home",
+                    "forest",
+                    "west",
+                    "spring",
+                    "normal",
+                    "mobile",
+                    "reading",
+                    "union",
+                    "orange",
+                    "paradise",
+                    "central",
+                    "college",
+                }
+            ):
+                return None, "ambiguous_city"
+            code = state or next(iter(options))
+            if code not in options:
+                return None, "conflicting_state"
+            city = options[code]
+        found.add((city, code))
+    if len(found) != 1:
+        return None, "multiple_locations" if found else "missing_location"
+    return next(iter(found)), None
+
+
+def route(text, label):
+    place, reason = location(text)
+    result = dict(
+        service=None,
+        location=None,
+        agency=None,
+        handle=None,
+        source=None,
+        tagged_draft=None,
+        reason=reason,
+    )
+    if not place:
+        return result
+    city, state = place
+    result["location"] = f"{city}, {state}"
+    words = " ".join(re.findall("[a-z]+", clean(text).lower()))
+    cues = {k for k, v in CUES.items() if re.search(r"\b(?:" + v + r")s?\b", words)}
+    if cues != {label} or re.search(
+        r"\b(?:no|not|drill|test|hoax|fake|yesterday|resolved|false alarm)\b", words
+    ):
+        result["reason"] = "review_incident"
+        return result
+    entry = directory().get((city, state, SERVICES.get(label)))
+    if entry is None:
+        result["reason"] = "no_verified_route"
+        return result
+    result["service"] = SERVICES[label]
+    result.update(entry)
+    result["reason"] = "review_tag"
+    result["tagged_draft"] = (
+        f"{entry['handle']} Unverified {label} report in {city}, {state}. For situational awareness only."
+    )
+    return result
