@@ -1,7 +1,7 @@
 """Resolve a place mention to a sourced agency draft. Never contact a service."""
 
 import csv
-from datetime import date
+from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 import re
@@ -45,12 +45,33 @@ REMOTE = re.compile(
 
 @lru_cache
 def directory():
+    """Load agency evidence. Check activity separately so cached entries can expire."""
     index = {}
     with Path(__file__).with_name("agencies.csv").open(
         encoding="utf-8", newline=""
     ) as f:
         for row in csv.DictReader(f):
-            date.fromisoformat(row["source_checked"])
+            checked = date.fromisoformat(row["source_checked"])
+            if row["evidence"] not in {"agency_link", "agency_publication"}:
+                raise ValueError("Missing account source evidence")
+            if row["post_url"]:
+                match = re.fullmatch(
+                    r"https://x[.]com/"
+                    + re.escape(row["handle"][1:])
+                    + r"/status/([0-9]{16,20})",
+                    row["post_url"],
+                )
+                if not match:
+                    raise ValueError("Post URL must match the agency handle")
+                posted = datetime.fromtimestamp(
+                    ((int(match[1]) >> 22) + 1288834974657) / 1000, timezone.utc
+                ).date()
+                if posted.isoformat() != row["post_date"] or posted > checked:
+                    raise ValueError(
+                        "Post date does not match the X post ID or review date"
+                    )
+            elif row["post_date"] or not row["review"]:
+                raise ValueError("Missing post evidence must be flagged for review")
             source = urlsplit(row["source"])
             if not (
                 re.fullmatch(r"@[a-zA-Z0-9_]{1,15}", row["handle"])
@@ -76,6 +97,15 @@ def directory():
                         "www.ohiocountyemergency.com",
                         "charlestonfire.org",
                         "www.metro911.org",
+                        "sbcfire.org",
+                        "ocfa.org",
+                        "vcfd.org",
+                        "rvcfire.org",
+                        "www.auroragov.org",
+                        "www.readyharris.org",
+                        "www.orangecountyfl.net",
+                        "www.broward.org",
+                        "www.cityoftulsa.org",
                     }
                 )
             ):
@@ -85,7 +115,17 @@ def directory():
                 if key in index or service not in SERVICES.values():
                     raise ValueError("Invalid or duplicate route")
                 index[key] = {
-                    k: row[k] for k in ("agency", "handle", "source", "source_checked")
+                    k: row[k]
+                    for k in (
+                        "agency",
+                        "handle",
+                        "source",
+                        "source_checked",
+                        "evidence",
+                        "post_date",
+                        "post_url",
+                        "review",
+                    )
                 }
     return index
 
@@ -204,6 +244,19 @@ def location(text):
     return next(iter(found)), None
 
 
+def account_available(entry, today):
+    """Require a dated, attributed post and an unflagged source review."""
+    if entry["review"] or not entry["post_date"]:
+        return False
+    posted = date.fromisoformat(entry["post_date"])
+    checked = date.fromisoformat(entry["source_checked"])
+    return posted <= checked <= today and (today - posted).days <= 90
+
+
+def utc_today():
+    return datetime.now(timezone.utc).date()
+
+
 def route(text, label):
     place, reason = location(text)
     result = dict(
@@ -213,6 +266,9 @@ def route(text, label):
         handle=None,
         source=None,
         source_checked=None,
+        evidence=None,
+        post_url=None,
+        post_date=None,
         tagged_draft=None,
         reason=reason,
     )
@@ -232,7 +288,10 @@ def route(text, label):
         result["reason"] = "no_verified_route"
         return result
     result["service"] = SERVICES[label]
-    result.update(entry)
+    if not account_available(entry, utc_today()):
+        result["reason"] = "review_account"
+        return result
+    result.update({key: value for key, value in entry.items() if key != "review"})
     result["reason"] = "review_tag"
     result["tagged_draft"] = (
         f"{entry['handle']} Unverified {label} report in {city}, {state}. For situational awareness only."
@@ -252,7 +311,16 @@ def coverage_table():
         cells = [state, name]
         for service in ("fire", "medical", "emergency"):
             entry = routes.get((name, state, service))
-            cells.append(f"[{entry['handle']}]({entry['source']})" if entry else "")
+            cell = ""
+            if entry:
+                cell = f"[{entry['handle']}]({entry['source']})"
+                if account_available(
+                    entry, date.fromisoformat(entry["source_checked"])
+                ):
+                    cell += f" [post]({entry['post_url']})"
+                else:
+                    cell += " (held)"
+            cells.append(cell)
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 

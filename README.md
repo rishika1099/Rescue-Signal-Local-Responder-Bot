@@ -36,26 +36,37 @@ A tweet that says `Need an ambulance in Austin, TX #RescueSignal` produces this 
 
 > @ATCEMS Unverified medical report in Austin, TX. For situational awareness only.
 
-Austin lists separate [EMS and fire accounts](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week). The [agency directory](agencies.csv) links every handle to its government or department source. Public accounts may be operated by communications staff. An account mention does not summon responders. [Call 911 for an immediate emergency in the US](https://www.911.gov/calling-911/).
+Austin lists separate [EMS and fire accounts](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week). As of December 31, 2026, **99 accounts in 58 cities and 22 counties across 40 states and DC** qualify for unsent drafts. The [full directory](agencies.csv) retains 119 accounts across all 50 states and DC, including 20 on hold. A listed city or county does not provide statewide coverage.
 
-### US coverage
-
-The [agency directory](agencies.csv) includes **60 cities and 12 counties across all 50 states and DC**. It lists 87 distinct X (Twitter) accounts. Coverage is local and service-specific. One city in a state does not provide statewide coverage.
-
-| Service | Places covered | Categories |
+| Service | Places eligible for drafts | Categories |
 | --- | ---: | --- |
-| Fire | 51 | Fire, explosion |
-| Medical | 16 | Medical, using local EMS or a fire department providing EMS |
+| Fire | 62 | Fire, explosion |
+| Medical | 14 | Medical, using local EMS or a fire department providing EMS |
 | Emergency management | 33 | Flood, hurricane, tornado, cyclone, typhoon, earthquake, volcano |
+
+### Account audit
+
+| Evidence on December 31, 2026 | Original accounts | Added accounts |
+| --- | ---: | ---: |
+| Recent post and direct link from a government or agency webpage | 37 | 27 |
+| Recent post and handle published in an official source | 30 | 5 |
+| Only older posts confirmed | 18 | 0 |
+| No attributable post located | 2 | 0 |
+
+The audit used a public profile index to find candidate posts. Each recorded post was checked through X's public oEmbed service at `publish.twitter.com/oembed` for a matching author handle and post ID. The UTC date comes from the ID. The date records a confirmed example. There may be newer posts.
+
+The `evidence` column distinguishes an observed profile link (`agency_link`) from a handle in an official publication (`agency_publication`). Some sources are historical. These checks support public affiliation and activity. They cannot identify the current account administrators or confirm anyone monitors mentions for emergencies.
+
+A draft requires a post no more than 90 days old and a clear review field. Routing checks the current UTC date offline, so eligibility expires as evidence ages. Accounts with stale, missing or disputed evidence return `review_account` with no handle or tag. The two without attributable posts were @PEMA591 and @charlestonfdwv. The Polk County profile displayed a personal name and the South Burlington profile's department affiliation was unclear. Both also had only older posts.
 
 The bot uses [GeoNames](https://www.geonames.org/) via geonamescache to interpret US city names. Include the state, especially for names like Charleston. For counties, include both the word `County` and the state. The bot never chooses a nearby city or infers a county from a city. It ignores names in URLs and account handles. A place mention cannot establish the incident location or exact service boundary.
 
 | Text with a matching classification | Local result |
 | --- | --- |
 | `Fire in Charleston, SC` | Draft for @charleston_fire |
-| `Fire in Charleston, WV` | Draft for @charlestonfdwv |
+| `Fire in Charleston, WV` | No tag, account on hold |
 | `Fire in Charleston` | No tag, ambiguous city |
-| `Flood in Maui County, HI` | Draft for @CoMaui_MEMA |
+| `Flood in Harris County, TX` | Draft for @ReadyHarris |
 | `Fire in Maui County, HI` | No tag, no fire account listed |
 | `Fire near Portland, OR` | No tag, uncertain location |
 
@@ -64,92 +75,118 @@ Pollution, mixed incidents, ambiguous locations and unsupported services stay wi
 <details>
 <summary>View every city, county and official source by service</summary>
 
-Select a handle to open the government or department source. A blank cell means the bot cannot suggest a handle for that service.
+Select a handle to open the official source or select **post** to inspect an example on X. A blank cell means no account is listed. **Held** means the account did not qualify during the audit.
 
 | State | City or county | Fire | Medical | Emergency management |
 | --- | --- | --- | --- | --- |
-| AK | Anchorage | [@afdinfo](https://www.muni.org/Departments/OEM/Documents/Anchorage%20Emergency%20Management%20Frequently%20Asked%20Questions%20letter%20size%20for%20website.pdf#page=3) |  | [@Anchorage_OEM](https://www.muni.org/Documents/Departments/Emergency%20Management/Response%20Plans/MOA%20CEOP%20Signed%20-%20June%202026.pdf?t=202609101645160#page=182) |
-| AL | Huntsville |  |  | [@HMCEMA](https://cityblog.huntsvilleal.gov/10-tips-for-severe-weather-preparation/) |
-| AR | Little Rock | [@littlerockfire](https://littlerock.gov/lrfd-urges-residents-to-keep-the-wreath-green/) |  |  |
-| AZ | Phoenix | [@PHXFire](https://www.phoenix.gov/content/dam/phoenix/cityclerksite/city-council-meeting-files/2023/230510001.pdf#page=42) | [@PHXFire](https://www.phoenix.gov/content/dam/phoenix/cityclerksite/city-council-meeting-files/2023/230510001.pdf#page=42) |  |
-| CA | Los Angeles | [@LAFD](https://lafd.org/about/about-lafd/contact) | [@LAFD](https://lafd.org/about/about-lafd/contact) | [@ReadyLA](https://emergency.lacity.gov/social-media) |
-| CA | Oakland | [@OaklandFireCA](https://www.oaklandca.gov/files/assets/city/v/1/fire/documents/volunteer/core-program-policies-amp-procedures/ofd-emsd-pub_core-program-quick-facts_7_28_21.pdf#page=2) |  |  |
-| CA | San Diego | [@SDFD](https://sdfdpub.sandiego.gov/) | [@SDFD](https://sdfdpub.sandiego.gov/) |  |
-| CA | San Francisco | [@SFFDPIO](https://media.api.sf.gov/documents/Fireworks_Report.pdf#page=42) | [@SFFDPIO](https://media.api.sf.gov/documents/Fireworks_Report.pdf#page=42) | [@SF_emergency](https://www.sf.gov/sites/default/files/2023-06/AirQualityResourceSheet_05.01.2019.cleaned%20%281%29.pdf#page=3) |
-| CA | San Jose | [@SJFD](https://www.sanjoseca.gov/Home/Components/News/News/6054/4699?backlist=%2F) |  |  |
-| CO | Denver | [@Denver_Fire](https://www.denvergov.org/files/assets/public/v/1/city-council/documents/d5/new-folder/rno-leadership-lunch-presentation-on-emergency-preparedness.pdf#page=10) |  | [@DenverOEM](https://www.denvergov.org/files/assets/public/v/1/city-council/documents/d5/new-folder/rno-leadership-lunch-presentation-on-emergency-preparedness.pdf#page=10) |
-| CT | Bridgeport | [@BRIDGEPORTFIRE](https://www.bridgeportct.gov/sites/default/files/2025-08/Final%20School%20Year%20Activities%20Guide%2025-26.pdf#page=23) |  |  |
-| DC | Washington | [@DCFireEMS](https://fems.dc.gov/sites/default/files/dc/sites/fems/release_content/attachments/Press%20Release%20Whole%20Blood%20041124.pdf#page=1) | [@DCFireEMS](https://fems.dc.gov/sites/default/files/dc/sites/fems/release_content/attachments/Press%20Release%20Whole%20Blood%20041124.pdf#page=1) | [@DC_HSEMA](https://hsema.dc.gov/page/stay-informed) |
-| DE | Dover | [@doverfire46](https://doverfire.org/contact-us/) |  |  |
-| FL | Jacksonville |  |  | [@JaxReady](https://www.jacksonville.gov/mayor/public-affairs/social-media) |
-| FL | Miami-Dade County | [@MiamiDadeFire](https://www.miamidade.gov/govaction/legistarfiles/Matters/Y2024/242205.pdf#page=120) |  |  |
-| FL | Tampa |  |  | [@AlertTampa](https://www.tampa.gov/emergency-management) |
-| GA | Atlanta | [@ATLfirerescue](https://www.atlantaga.gov/Home/Components/News/News/3382/1338?arch=1&npage=6&seldept=7) |  |  |
-| HI | Honolulu |  |  | [@Oahu_DEM](https://dod.hawaii.gov/hiema/contact-us/) |
-| HI | Maui County |  |  | [@CoMaui_MEMA](https://dod.hawaii.gov/hiema/contact-us/) |
-| IA | Polk County |  |  | [@PCEmrgManAgency](https://www.polkcountyiowa.gov/emergency-management/) |
-| ID | Boise | [@BoiseFire](https://www.cityofboise.org/media/16878/fire-communityreport-2022-web.pdf#page=6) |  |  |
-| IL | Chicago | [@CFDMedia](https://chicago.gov/content/city/en/about/social-media-accounts.html) | [@CFDMedia](https://chicago.gov/content/city/en/about/social-media-accounts.html) | [@ChicagoOEMC](https://chicago.gov/content/city/en/depts/oem/provdrs/emerg_mang/news/2026/April/911EducationMonth2026.html) |
-| IN | Indianapolis | [@IFD_NEWS](https://secure.in.gov/dhs/files/HR_Sept14.pdf#page=11) | [@indianapolisems](https://indianapolisems.org/contact) |  |
-| KS | Olathe | [@OlatheFire](https://www.olatheks.gov/residents/city-news/social-media) |  |  |
-| KY | Lexington |  |  | [@lexkyem](https://www.bereadylexington.com/contact/) |
-| LA | New Orleans |  |  | [@nolaready](https://ready.nola.gov/) |
-| MA | Boston | [@BostonFire](https://www.boston.gov/ht/departments/fire-operations/how-become-firefighter) | [@BOSTON_EMS](https://www.boston.gov/sites/default/files/file/2025/04/Multi-Media%20Marketing%20Services%20RFP%20Questions%20and%20Responses.pdf#page=4) |  |
-| MD | Baltimore | [@BaltimoreFire](https://fire.baltimorecity.gov/sites/default/files/BCFD%202020%20Annual%20Report%20B.A.%20April%201.pdf#page=39) |  |  |
-| ME | York County |  |  | [@yorkcountyema](https://www.yorkcountymaine.gov/post/york-county-cert-is-heartbeat-of-resilient-community) |
-| MI | Detroit | [@DetroitFire](https://detroitmi.gov/sites/detroitmi.localhost/files/2025-10/DFD%20Newsletter%20-%20Fall%202025.pdf#page=4) |  |  |
-| MN | Saint Paul | [@stpaulfiredept](https://www.stpaul.gov/sites/default/files/2023-06/Preparing%20for%20the%20SPFD%20Physical%20Performance%20-%20Training%20Manual.pdf#page=17) |  |  |
-| MO | St. Louis |  |  | [@CityEMA](https://www.stlouis-mo.gov/government/departments/mayor/news/important-information-regarding-cema-emergency-notifications.cfm) |
-| MS | Hinds County |  |  | [@HindsEOC](https://www.hindscountyms.com/departments/emergency-management) |
-| MT | Gallatin County |  |  | [@readygallatin](https://www.readygallatin.com/contact-us/) |
-| NC | Charlotte | [@CharlotteFD](https://www.charlottenc.gov/Public-Safety/Fire-Department) |  |  |
-| ND | Fargo | [@FargoFireDept](https://download.fargond.gov/0/2014_report_draft_copy_1.pdf#page=41) |  |  |
-| NE | Lincoln | [@LNKFireRescue](https://www.lincoln.ne.gov/files/sharedassets/public/v/2/fire/documents/annual-report-2023.pdf#page=3) |  |  |
-| NH | Nashua |  |  | [@NashuaOEM](https://nashuanh.gov/AgendaCenter/ViewFile/Agenda/_10072024-7343#page=24) |
-| NH | Portsmouth | [@portsmouthnhfd](https://files.portsmouthnh.gov/finance/bids/50-16.pdf#page=9) |  |  |
-| NJ | Hoboken |  |  | [@HobokenOEM](https://www.hobokennj.gov/departments/office-of-emergency-management) |
-| NM | Albuquerque | [@abqfire](https://www.cabq.gov/fire/documents/mir-june-2024.pdf#page=14) |  |  |
-| NV | Las Vegas | [@lasvegasfd](https://www.lasvegasnevada.gov/News/Blog/Detail/las-vegas-bomb-squad) |  |  |
-| NY | New York City | [@FDNY](https://www.nyc.gov/site/fdny/news/p00716/fdny-launches-fdnyalerts-twitter-provide-real-time-24-hours-day-active-fdny) | [@FDNY](https://www.nyc.gov/site/fdny/news/p00716/fdny-launches-fdnyalerts-twitter-provide-real-time-24-hours-day-active-fdny) | [@nycemergencymgt](https://www.nyc.gov/site/weatherupdates/index.page) |
-| OH | Cleveland | [@clevelandfire](https://www.clevelandohio.gov/news/mayor-bibb-swears-anthony-p-luke-new-cleveland-fire-chief) |  |  |
-| OK | Oklahoma City | [@okcfd](https://www.okc.gov/Government/About-OKC/News/Social-Media) |  |  |
-| OR | Portland | [@pdxfire](https://www.portland.gov/fire/join/get-notified-when-pfrs-application-period-opens) |  |  |
-| PA | Philadelphia | [@PhillyFireDept](https://www.phila.gov/media/20230706165653/OEM-Hazard-Mitigation-Plan-2022.pdf#page=108) | [@PhillyFireDept](https://www.phila.gov/media/20230706165653/OEM-Hazard-Mitigation-Plan-2022.pdf#page=108) | [@PhilaOEM](https://hip.phila.gov/document/4304/UtilityInterruptions_TextMessageTemplates_eIqLz3s.pdf/#page=1) |
-| PA | Pittsburgh |  |  | [@PghPublicSafety](https://www.pittsburghpa.gov/City-Government/City-Information/City-Press-Release-Archive/Public-Safety) |
-| RI | Providence |  |  | [@PEMA591](https://www.providenceri.gov/providence-residents-advised-prepare-hurricane-henri/) |
-| SC | Charleston | [@charleston_fire](https://www.charleston-sc.gov/212/Fire-Department) |  |  |
-| SC | Columbia | [@ColaFire](https://colafire.net/contact-us/) |  |  |
-| SD | Sioux Falls | [@SiouxFallsFire](https://www.siouxfalls.gov/health-safety/fire/about/operations) |  |  |
-| TN | Nashville | [@NashvilleFD](https://www.nashville.gov/departments/government/social-media-center) |  | [@NashvilleEOC](https://www.nashville.gov/departments/government/social-media-center) |
-| TX | Austin | [@austinfiredept](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week) | [@ATCEMS](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week) | [@AustinHSEM](https://www.austintexas.gov/emergency-management/active-emergency-information-hub) |
-| TX | Dallas | [@DallasFireRes_q](https://dallascityhall.com/government/citymanager/Documents/FY%2020-21%20Memos/Taking-Care-of-Business_02052021.pdf#page=20) | [@DallasFireRes_q](https://dallascityhall.com/government/citymanager/Documents/FY%2020-21%20Memos/Taking-Care-of-Business_02052021.pdf#page=20) |  |
-| TX | Fort Worth | [@fortworthfire](https://www.fortworthtexas.gov/departments/emc/emo/sirens) |  | [@fwoem](https://www.fortworthtexas.gov/departments/emc/emo/sirens) |
-| TX | Houston | [@HoustonFire](https://www.houstontx.gov/twitter) | [@HoustonFire](https://www.houstontx.gov/twitter) | [@HoustonOEM](https://www.houstontx.gov/ldc/pdfs/Emergency_Management_Awareness.pdf#page=11) |
-| UT | Salt Lake City |  |  | [@BeReadySLC](https://cloud.email.slc.gov/fd-05-24) |
-| VA | Alexandria | [@AlexandriaVAFD](https://alexandriava.gov/sites/default/files/2022-12/2018%20AFD%20Annual%20Report.pdf#page=29) |  |  |
-| VA | Arlington County | [@ArlingtonVaFD](https://www.arlingtonva.us/files/sharedassets/public/v/1/fire/documents/fireworks-safety-acfd-canva-2025.pdf#page=1) |  |  |
-| VA | Fairfax County | [@ffxfirerescue](https://www.fairfaxcounty.gov/mountvernon/sites/mountvernon/files/Assets/Documents/PDF/Resource%20Packet%20Complete.pdf#page=51) |  |  |
-| VT | Burlington | [@Btvfire](https://www.burlingtonvt.gov/QuickLinks.aspx) |  |  |
-| VT | South Burlington | [@sburlingtonfire](https://www.southburlingtonvt.gov/491/Contact-Information) |  |  |
-| WA | Seattle | [@SeattleFire](https://www.seattle.gov/documents/departments/fire/about/2024%20annual%20report_final_web.pdf#page=44) | [@SeattleFire](https://www.seattle.gov/documents/departments/fire/about/2024%20annual%20report_final_web.pdf#page=44) |  |
-| WI | Milwaukee | [@milfiredept](https://www.milwaukee.gov/ImageLibrary/User/jspitzer/LaurylsWebsiteDocuments/March_2010_Newsletter.pdf#page=3) |  |  |
-| WV | Cabell County |  | [@cabellcountyems](https://www.ccems.org/) |  |
-| WV | Charleston | [@charlestonfdwv](https://charlestonfire.org/) |  |  |
-| WV | Kanawha County |  |  | [@kanawhacoalerts](https://www.metro911.org/) |
-| WV | Ohio County |  |  | [@OhioCountyWVEMA](https://www.ohiocountyemergency.com/) |
-| WV | Putnam County |  |  | [@putnam911oem](https://putnamcountywv.gov/emergency-management/) |
-| WV | Wheeling | [@WheelingFD](https://www.wheelingwv.gov/directory/Fire/fire-department-directory) |  | [@OhioCountyWVEMA](https://www.ohiocountyemergency.com/) |
-| WY | Jackson | [@jhfireems](https://www.tetoncountywy.gov/DocumentCenter/View/36009/CWPPTeton_2024-fully-endorsed#page=89) | [@jhfireems](https://www.tetoncountywy.gov/DocumentCenter/View/36009/CWPPTeton_2024-fully-endorsed#page=89) |  |
+| AK | Anchorage | [@afdinfo](https://www.muni.org/Departments/OEM/Documents/Anchorage%20Emergency%20Management%20Frequently%20Asked%20Questions%20letter%20size%20for%20website.pdf#page=3) (held) |  | [@Anchorage_OEM](https://www.muni.org/Documents/Departments/Emergency%20Management/Response%20Plans/MOA%20CEOP%20Signed%20-%20June%202026.pdf?t=202609101645160#page=182) [post](https://x.com/Anchorage_OEM/status/2138034434536354017) |
+| AL | Huntsville |  |  | [@HMCEMA](https://cityblog.huntsvilleal.gov/10-tips-for-severe-weather-preparation/) [post](https://x.com/HMCEMA/status/2138316302259277861) |
+| AR | Little Rock | [@littlerockfire](https://littlerock.gov/lrfd-urges-residents-to-keep-the-wreath-green/) (held) |  |  |
+| AZ | Phoenix | [@PHXFire](https://www.phoenix.gov/content/dam/phoenix/cityclerksite/city-council-meeting-files/2023/230510001.pdf#page=42) [post](https://x.com/PHXFire/status/2138032507455160572) | [@PHXFire](https://www.phoenix.gov/content/dam/phoenix/cityclerksite/city-council-meeting-files/2023/230510001.pdf#page=42) [post](https://x.com/PHXFire/status/2138032507455160572) |  |
+| AZ | Tucson | [@TucsonFireDept](https://www.tucsonaz.gov/Departments/Fire/TFD-Contact-Us) [post](https://x.com/TucsonFireDept/status/2136599168185704727) |  |  |
+| CA | Los Angeles | [@LAFD](https://lafd.org/about/about-lafd/contact) [post](https://x.com/LAFD/status/2138429886708548042) | [@LAFD](https://lafd.org/about/about-lafd/contact) [post](https://x.com/LAFD/status/2138429886708548042) | [@ReadyLA](https://emergency.lacity.gov/social-media) [post](https://x.com/ReadyLA/status/2138435436016222267) |
+| CA | Oakland | [@OaklandFireCA](https://www.oaklandca.gov/Public-Safety-Streets/Fire/EMSD/Ready-Oakland/Stay-Informed) [post](https://x.com/OaklandFireCA/status/2137381670735274131) |  |  |
+| CA | Orange County | [@OCFireAuthority](https://ocfa.org/) [post](https://x.com/OCFireAuthority/status/2138307100224921826) |  |  |
+| CA | Riverside County | [@CALFIRERRU](https://rvcfire.org/about-us/pio) [post](https://x.com/CALFIRERRU/status/2138470202731896942) |  |  |
+| CA | Sacramento | [@SacFirePIO](https://www.cityofsacramento.gov/fire/Public-Information-Office) [post](https://x.com/SacFirePIO/status/2135783244419482101) |  |  |
+| CA | San Bernardino County | [@SBCountyFire](https://sbcfire.org/) [post](https://x.com/SBCountyFire/status/2138425682594078724) |  |  |
+| CA | San Diego | [@SDFD](https://sdfdpub.sandiego.gov/) [post](https://x.com/SDFD/status/2138014849447899467) | [@SDFD](https://sdfdpub.sandiego.gov/) [post](https://x.com/SDFD/status/2138014849447899467) |  |
+| CA | San Francisco | [@SFFDPIO](https://media.api.sf.gov/documents/Fireworks_Report.pdf#page=42) [post](https://x.com/SFFDPIO/status/2138056600044921292) | [@SFFDPIO](https://media.api.sf.gov/documents/Fireworks_Report.pdf#page=42) [post](https://x.com/SFFDPIO/status/2138056600044921292) | [@SF_emergency](https://www.sf.gov/sites/default/files/2023-06/AirQualityResourceSheet_05.01.2019.cleaned%20%281%29.pdf#page=3) [post](https://x.com/SF_emergency/status/2138412314575700424) |
+| CA | San Jose | [@SJFD](https://www.sanjoseca.gov/Home/Components/News/News/6054/4699?backlist=%2F) [post](https://x.com/SJFD/status/2136955773335028174) |  |  |
+| CA | Ventura County | [@VCFD](https://vcfd.org/wp-content/uploads/2023/07/2023.06.27-Rescue_Ambulance_In_Service.pdf#page=1) [post](https://x.com/VCFD/status/2123154634714091941) |  |  |
+| CO | Aurora | [@AuroraFireDpt](https://www.auroragov.org/blog/One.aspx?portalId=15378595&portletAction=browseGroupBlogs) [post](https://x.com/AuroraFireDpt/status/2137723650623287735) |  |  |
+| CO | Colorado Springs | [@CSFDPIO](https://coloradosprings.gov/fire-department) [post](https://x.com/CSFDPIO/status/2137614917142466734) |  |  |
+| CO | Denver | [@Denver_Fire](https://www.denvergov.org/files/assets/public/v/1/city-council/documents/d5/new-folder/rno-leadership-lunch-presentation-on-emergency-preparedness.pdf#page=10) [post](https://x.com/Denver_Fire/status/2132635996911190467) |  | [@DenverOEM](https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Office-of-Emergency-Management/Alert-and-Warning?lang_update=639307723953322987) [post](https://x.com/DenverOEM/status/2118444509407121670) |
+| CT | Bridgeport | [@BRIDGEPORTFIRE](https://www.bridgeportct.gov/sites/default/files/2025-08/Final%20School%20Year%20Activities%20Guide%2025-26.pdf#page=23) (held) |  |  |
+| DC | Washington | [@DCFireEMS](https://fems.dc.gov/release/mayor-bowser-update-public-two-alarm-fire-6500-chillum-place-nw) [post](https://x.com/DCFireEMS/status/2138289419312378312) | [@DCFireEMS](https://fems.dc.gov/release/mayor-bowser-update-public-two-alarm-fire-6500-chillum-place-nw) [post](https://x.com/DCFireEMS/status/2138289419312378312) | [@DC_HSEMA](https://hsema.dc.gov/page/stay-informed) [post](https://x.com/DC_HSEMA/status/2138321738752512453) |
+| DE | Dover | [@doverfire46](https://doverfire.org/contact-us/) (held) |  |  |
+| DE | Sussex County |  |  | [@SussexCtyDE_EM](https://publicsafety.sussexcountyde.gov/sussex-county-reminds-public-to-prepare-for-winter-weather/) [post](https://x.com/SussexCtyDE_EM/status/2136941104406966638) |
+| FL | Broward County |  |  | [@ReadyBroward](https://www.broward.org/emergency/AllHazards) [post](https://x.com/ReadyBroward/status/2138394815247143133) |
+| FL | Jacksonville | [@THEJFRD](https://www.jacksonville.gov/mayor/public-affairs/social-media) [post](https://x.com/THEJFRD/status/2106886598335807806) |  | [@JaxReady](https://www.jacksonville.gov/mayor/public-affairs/social-media) [post](https://x.com/JaxReady/status/2123114226059252161) |
+| FL | Miami-Dade County | [@MiamiDadeFire](https://www.miamidade.gov/govaction/legistarfiles/Matters/Y2024/242205.pdf#page=120) [post](https://x.com/MiamiDadeFire/status/2138379857385931194) |  |  |
+| FL | Orange County | [@OCFireRescue](https://www.orangecountyfl.net/Portals/0/Library/Emergency-Safety/docs/FY%2016-17%20Annual%20Report.pdf#page=20) [post](https://x.com/OCFireRescue/status/2123530721234944135) |  |  |
+| FL | Pinellas County |  |  | [@PinellasEM](https://pinellas.gov/stay-informed) [post](https://x.com/PinellasEM/status/2138383170622119997) |
+| FL | Tampa | [@TampaFireRescue](https://www.tampa.gov/info/social-media) [post](https://x.com/TampaFireRescue/status/2137950794775142766) |  | [@AlertTampa](https://www.tampa.gov/emergency-management) [post](https://x.com/AlertTampa/status/2137932612559888668) |
+| GA | Atlanta | [@ATLfirerescue](https://www.atlantaga.gov/Home/Components/News/News/3382/1338?arch=1&npage=6&seldept=7) [post](https://x.com/ATLfirerescue/status/2136330367497875844) |  |  |
+| GA | Cobb County | [@CobbCountyFire](https://www.cobbcounty.gov/fire/contact-fire-department) [post](https://x.com/CobbCountyFire/status/2120131022318887303) |  |  |
+| HI | Honolulu |  |  | [@Oahu_DEM](https://dod.hawaii.gov/hiema/contact-us/) [post](https://x.com/Oahu_DEM/status/2137717921300238624) |
+| HI | Maui County |  |  | [@CoMaui_MEMA](https://dod.hawaii.gov/hiema/contact-us/) (held) |
+| IA | Polk County |  |  | [@PCEmrgManAgency](https://www.polkcountyiowa.gov/emergency-management/) (held) |
+| ID | Boise | [@BoiseFire](https://www.cityofboise.org/media/16878/fire-communityreport-2022-web.pdf#page=6) (held) |  |  |
+| IL | Chicago | [@CFDMedia](https://chicago.gov/content/city/en/about/social-media-accounts.html) [post](https://x.com/CFDMedia/status/2137985998151680320) | [@CFDMedia](https://chicago.gov/content/city/en/about/social-media-accounts.html) [post](https://x.com/CFDMedia/status/2137985998151680320) | [@ChicagoOEMC](https://chicago.gov/content/city/en/depts/oem/provdrs/emerg_mang/news/2026/April/911EducationMonth2026.html) [post](https://x.com/ChicagoOEMC/status/2138409799456833808) |
+| IL | Cook County |  |  | [@CookCountyEMRS](https://www.cookcountyil.gov/news/cook-county-kicks-national-preparedness-month) [post](https://x.com/CookCountyEMRS/status/2137549139189580055) |
+| IN | Indianapolis | [@IFD_NEWS](https://secure.in.gov/dhs/files/HR_Sept14.pdf#page=11) [post](https://x.com/IFD_NEWS/status/2138521138145935871) | [@indianapolisems](https://indianapolisems.org/contact) [post](https://x.com/indianapolisems/status/2137972095619383542) |  |
+| KS | Olathe | [@OlatheFire](https://www.olatheks.gov/residents/city-news/social-media) [post](https://x.com/OlatheFire/status/2136471525876539467) |  |  |
+| KY | Lexington |  |  | [@lexkyem](https://www.bereadylexington.com/contact/) [post](https://x.com/lexkyem/status/2117972894168801426) |
+| LA | New Orleans |  |  | [@nolaready](https://ready.nola.gov/) [post](https://x.com/nolaready/status/2138446424312574185) |
+| MA | Boston | [@BostonFire](https://www.boston.gov/ht/departments/fire-operations/how-become-firefighter) [post](https://x.com/BostonFire/status/2138309701813281139) | [@BOSTON_EMS](https://www.boston.gov/departments/emergency-medical-services) [post](https://x.com/BOSTON_EMS/status/2136080524485529954) |  |
+| MD | Baltimore | [@BaltimoreFire](https://fire.baltimorecity.gov/sites/default/files/BCFD%202020%20Annual%20Report%20B.A.%20April%201.pdf#page=39) [post](https://x.com/BaltimoreFire/status/2138271716862210183) |  |  |
+| MD | Howard County | [@HCDFRS](https://www.howardcountymd.gov/fire-rescue/resource/hcdfrs-adopt-hydrant#page=2) [post](https://x.com/HCDFRS/status/2136983200534601784) |  | [@HoCoOEM](https://www.howardcountymd.gov/police/technology-preparedness-bureau) [post](https://x.com/HoCoOEM/status/2138289017380917271) |
+| ME | York County |  |  | [@yorkcountyema](https://www.yorkcountymaine.gov/post/york-county-cert-is-heartbeat-of-resilient-community) [post](https://x.com/yorkcountyema/status/2138390375773708470) |
+| MI | Detroit | [@DetroitFire](https://detroitmi.gov/departments/detroit-fire-department/dfd-leadership) [post](https://x.com/DetroitFire/status/2127827874476417240) |  |  |
+| MN | Saint Paul | [@stpaulfiredept](https://www.stpaul.gov/connect) [post](https://x.com/stpaulfiredept/status/2120929188685222320) |  |  |
+| MO | St. Louis | [@STLFireDept](https://www.stlouis-mo.gov/fire/) [post](https://x.com/STLFireDept/status/2136493418951884875) |  | [@CityEMA](https://www.stlouis-mo.gov/government/departments/mayor/news/important-information-regarding-cema-emergency-notifications.cfm) [post](https://x.com/CityEMA/status/2131824134275449104) |
+| MS | Hinds County |  |  | [@HindsEOC](https://www.hindscountyms.com/departments/emergency-management) [post](https://x.com/HindsEOC/status/2138292357669728426) |
+| MT | Gallatin County |  |  | [@readygallatin](https://www.readygallatin.com/contact-us/) (held) |
+| NC | Charlotte | [@CharlotteFD](https://www.charlottenc.gov/Public-Safety/Fire-Department) [post](https://x.com/CharlotteFD/status/2138442101247397972) |  |  |
+| ND | Fargo | [@FargoFireDept](https://download.fargond.gov/0/2014_report_draft_copy_1.pdf#page=41) [post](https://x.com/FargoFireDept/status/2131518599168753704) |  |  |
+| NE | Lincoln | [@LNKFireRescue](https://www.lincoln.ne.gov/City/Departments/Fire) [post](https://x.com/LNKFireRescue/status/2122381427320717543) |  |  |
+| NH | Nashua |  |  | [@NashuaOEM](https://nashuanh.gov/AgendaCenter/ViewFile/Agenda/_10072024-7343#page=24) (held) |
+| NH | Portsmouth | [@portsmouthnhfd](https://files.portsmouthnh.gov/finance/bids/50-16.pdf#page=9) [post](https://x.com/portsmouthnhfd/status/2135183802175726018) |  |  |
+| NJ | Hoboken |  |  | [@HobokenOEM](https://www.hobokennj.gov/departments/office-of-emergency-management) [post](https://x.com/HobokenOEM/status/2137944518678945954) |
+| NM | Albuquerque | [@abqfire](https://www.cabq.gov/fire/onlineservices) (held) |  |  |
+| NV | Las Vegas | [@lasvegasfd](https://www.lasvegasnevada.gov/News/Blog/Detail/las-vegas-bomb-squad) [post](https://x.com/lasvegasfd/status/2109813880276779139) |  |  |
+| NV | Reno | [@RenoFireDept](https://reno.gov/community/media-center/social-media.php) [post](https://x.com/RenoFireDept/status/2112628084168159608) |  |  |
+| NY | New York City | [@FDNY](https://www.nyc.gov/site/fdny/news/p00716/fdny-launches-fdnyalerts-twitter-provide-real-time-24-hours-day-active-fdny) [post](https://x.com/FDNY/status/2138379602779164880) | [@FDNY](https://www.nyc.gov/site/fdny/news/p00716/fdny-launches-fdnyalerts-twitter-provide-real-time-24-hours-day-active-fdny) [post](https://x.com/FDNY/status/2138379602779164880) | [@nycemergencymgt](https://www.nyc.gov/site/weatherupdates/index.page) [post](https://x.com/nycemergencymgt/status/2138411634594898310) |
+| NY | Syracuse | [@syracusefire](https://www.syr.gov/Departments/Communications/Social-Media) [post](https://x.com/syracusefire/status/2138510137778229461) |  |  |
+| OH | Cleveland | [@clevelandfire](https://www.clevelandohio.gov/news/mayor-bibb-swears-anthony-p-luke-new-cleveland-fire-chief) [post](https://x.com/clevelandfire/status/2135113661463306245) |  |  |
+| OK | Oklahoma City | [@okcfd](https://www.okc.gov/Government/About-OKC/News/Social-Media) [post](https://x.com/okcfd/status/2128843884671520834) |  |  |
+| OK | Tulsa | [@TulsaFire](https://www.cityoftulsa.org/connect/social-media/) [post](https://x.com/TulsaFire/status/2120241610856247434) |  |  |
+| OR | Portland | [@pdxfire](https://www.portland.gov/fire/join/get-notified-when-pfrs-application-period-opens) [post](https://x.com/pdxfire/status/2138285021052227638) |  |  |
+| PA | Philadelphia | [@PhillyFireDept](https://www.phila.gov/media/20230706165653/OEM-Hazard-Mitigation-Plan-2022.pdf#page=108) [post](https://x.com/PhillyFireDept/status/2137049896985165960) | [@PhillyFireDept](https://www.phila.gov/media/20230706165653/OEM-Hazard-Mitigation-Plan-2022.pdf#page=108) [post](https://x.com/PhillyFireDept/status/2137049896985165960) | [@PhilaOEM](https://hip.phila.gov/newsletters/crpn-newsletter/community-response-partner-network-air-quality-recommendations-52026/) [post](https://x.com/PhilaOEM/status/2138345220831932520) |
+| PA | Pittsburgh |  |  | [@PghPublicSafety](https://www.pittsburghpa.gov/City-Government/City-Information/City-Press-Release-Archive/Public-Safety) [post](https://x.com/PghPublicSafety/status/2138345757367554534) |
+| RI | Providence |  |  | [@PEMA591](https://www.providenceri.gov/providence-residents-advised-prepare-hurricane-henri/) (held) |
+| SC | Charleston | [@charleston_fire](https://www.charleston-sc.gov/212/Fire-Department) [post](https://x.com/charleston_fire/status/2138372137874239932) |  |  |
+| SC | Columbia | [@ColaFire](https://colafire.net/contact-us/) [post](https://x.com/ColaFire/status/2138367549033374081) |  |  |
+| SD | Sioux Falls | [@SiouxFallsFire](https://www.siouxfalls.gov/health-safety/fire/about/operations) [post](https://x.com/SiouxFallsFire/status/2131530731293647036) |  |  |
+| TN | Nashville | [@NashvilleFD](https://www.nashville.gov/departments/government/social-media-center) [post](https://x.com/NashvilleFD/status/2135487471261499868) |  | [@NashvilleEOC](https://www.nashville.gov/departments/government/social-media-center) [post](https://x.com/NashvilleEOC/status/2135487472553353611) |
+| TX | Arlington | [@ArlingtonTxFire](https://www.arlingtontx.gov/Government/Contact-Us/Social-Media) [post](https://x.com/ArlingtonTxFire/status/2135570055643734402) |  |  |
+| TX | Austin | [@austinfiredept](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week) [post](https://x.com/austinfiredept/status/2138130383904407829) | [@ATCEMS](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week) [post](https://x.com/ATCEMS/status/2137151529308377135) | [@AustinHSEM](https://www.austintexas.gov/emergency-management/active-emergency-information-hub) [post](https://x.com/AustinHSEM/status/2138326757984161958) |
+| TX | Dallas | [@DallasFireRes_q](https://dallascityhall.com/government/citymanager/Documents/FY%2020-21%20Memos/Taking-Care-of-Business_02052021.pdf#page=20) (held) | [@DallasFireRes_q](https://dallascityhall.com/government/citymanager/Documents/FY%2020-21%20Memos/Taking-Care-of-Business_02052021.pdf#page=20) (held) |  |
+| TX | Fort Worth | [@fortworthfire](https://www.fortworthtexas.gov/departments/communications/social) [post](https://x.com/fortworthfire/status/2138272109671469438) |  | [@fwoem](https://www.fortworthtexas.gov/departments/communications/social) (held) |
+| TX | Harris County |  |  | [@ReadyHarris](https://www.readyharris.org/Newsroom/News-Releases/Ready-Harris-All-News-Releases/fourth-annual-em-impact-program) [post](https://x.com/ReadyHarris/status/2138331937219744049) |
+| TX | Houston | [@HoustonFire](https://www.houstontx.gov/twitter) [post](https://x.com/HoustonFire/status/2137991644339224614) | [@HoustonFire](https://www.houstontx.gov/twitter) [post](https://x.com/HoustonFire/status/2137991644339224614) | [@HoustonOEM](https://www.houstontx.gov/ldc/pdfs/Emergency_Management_Awareness.pdf#page=11) [post](https://x.com/HoustonOEM/status/2138434554205729279) |
+| TX | Plano |  |  | [@PlanoEM](https://www.plano.gov/social-media) [post](https://x.com/PlanoEM/status/2136552580255711422) |
+| TX | Travis County |  |  | [@TravisCountyES](https://www.traviscountytx.gov/wam2025) [post](https://x.com/TravisCountyES/status/2138311310672568335) |
+| UT | Salt Lake City |  |  | [@BeReadySLC](https://cloud.email.slc.gov/fd-05-24) (held) |
+| VA | Alexandria | [@AlexandriaVAFD](https://alexandriava.gov/sites/default/files/2022-12/2018%20AFD%20Annual%20Report.pdf#page=29) [post](https://x.com/AlexandriaVAFD/status/2136476318799667439) |  |  |
+| VA | Arlington County | [@ArlingtonVaFD](https://www.arlingtonva.us/About-Arlington/Newsroom/Articles/2026/Winter-Storm-January-2026?lang_update=639327037606075918) [post](https://x.com/ArlingtonVaFD/status/2136424392683135422) |  |  |
+| VA | Fairfax County | [@ffxfirerescue](https://www.fairfaxcounty.gov/fire-ems/fire-and-rescue-news) [post](https://x.com/ffxfirerescue/status/2138048999365988675) |  |  |
+| VA | Loudoun County | [@LoudounFire](https://www.loudoun.gov/4842/Social-Media-Central) [post](https://x.com/LoudounFire/status/2138370521578324477) |  |  |
+| VA | Prince William County | [@PWCFireRescue](https://www.pwcva.gov/engage-pwc/social-media) [post](https://x.com/PWCFireRescue/status/2113631533433032775) |  | [@readyPWC](https://www.pwcva.gov/engage-pwc/social-media) [post](https://x.com/readyPWC/status/2137972440483385774) |
+| VA | Virginia Beach | [@VirginiaBeachFD](https://virginiabeach.gov/connect/social-media) [post](https://x.com/VirginiaBeachFD/status/2137944160049013192) | [@VBRescueEMS](https://virginiabeach.gov/connect/social-media) [post](https://x.com/VBRescueEMS/status/2136442856009015769) |  |
+| VT | Burlington | [@Btvfire](https://www.burlingtonvt.gov/QuickLinks.aspx) (held) |  |  |
+| VT | South Burlington | [@sburlingtonfire](https://www.southburlingtonvt.gov/491/Contact-Information) (held) |  |  |
+| WA | Seattle | [@SeattleFire](https://www.seattle.gov/departments) [post](https://x.com/SeattleFire/status/2138558721978716603) | [@SeattleFire](https://www.seattle.gov/departments) [post](https://x.com/SeattleFire/status/2138558721978716603) |  |
+| WA | Tacoma | [@TacomaFire](https://tacoma.gov/tacoma-newsroom/) [post](https://x.com/TacomaFire/status/2138404677113008594) |  |  |
+| WI | Milwaukee | [@milfiredept](https://www.milwaukee.gov/ImageLibrary/User/jspitzer/LaurylsWebsiteDocuments/March_2010_Newsletter.pdf#page=3) [post](https://x.com/milfiredept/status/2125356550797861369) |  |  |
+| WV | Cabell County |  | [@cabellcountyems](https://www.ccems.org/) (held) |  |
+| WV | Charleston | [@charlestonfdwv](https://charlestonfire.org/) (held) |  |  |
+| WV | Kanawha County |  |  | [@kanawhacoalerts](https://www.metro911.org/) [post](https://x.com/kanawhacoalerts/status/2138405177040248935) |
+| WV | Ohio County |  |  | [@OhioCountyWVEMA](https://www.ohiocountyemergency.com/) (held) |
+| WV | Putnam County |  |  | [@putnam911oem](https://putnamcountywv.gov/emergency-management/) [post](https://x.com/putnam911oem/status/2115791576626520183) |
+| WV | Wheeling | [@WheelingFD](https://www.wheelingwv.gov/directory/Fire/fire-department-directory) [post](https://x.com/WheelingFD/status/2137568434124689736) |  | [@OhioCountyWVEMA](https://www.ohiocountyemergency.com/) (held) |
+| WY | Jackson | [@jhfireems](https://www.tetoncountywy.gov/DocumentCenter/View/36009/CWPPTeton_2024-fully-endorsed#page=89) (held) | [@jhfireems](https://www.tetoncountywy.gov/DocumentCenter/View/36009/CWPPTeton_2024-fully-endorsed#page=89) (held) |  |
 
 </details>
 
 ### Reviewing a suggestion
 
-Inspect `notification.location`, `agency`, `handle`, `source`, `source_checked`, `service` and `reason`. Only `notification.tagged_draft` contains the proposed public message. It omits names, addresses and original text. If it is null, no mention was prepared. The separate local `report` field preserves the source text for human review. Keep the full JSON private.
+Inspect `notification.location`, `agency`, `handle`, `source`, `source_checked`, `evidence`, `post_date`, `post_url`, `service` and `reason`. Only `notification.tagged_draft` contains the proposed public message. It omits names, addresses and original text. If it is null, no mention was prepared. The separate local `report` field preserves the source text for human review. Keep the full JSON private.
 
-The source check records when a government or agency page, report or social directory was reviewed. Some publications are historical. A listed handle can change ownership or go inactive. The bot never queries X to confirm current ownership, activity or monitoring. Verify the location, hazard, jurisdiction and current account before any external use.
+The bot never queries X during routing. Verify the location, hazard, jurisdiction and current account before any external use.
 
-To maintain the directory, confirm each service and handle with an official source, record its HTTPS URL and review date in `agencies.csv`, then run `python routing.py` to regenerate the table for this README. Run `python -m unittest -v` to check every route offline.
+To refresh an account, check the agency's service area and source, confirm a post's author and ID through X's public embed service, then record the official HTTPS source, check date, evidence type, post date and post URL in `agencies.csv`. Flag any unresolved affiliation in `review`. Run `python routing.py` to print the service table, update the audit date and totals, and run `python -m unittest -v` offline.
 
 ## Classification
 
