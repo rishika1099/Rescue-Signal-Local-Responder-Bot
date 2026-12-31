@@ -91,6 +91,19 @@ class LocalAgencyTests(unittest.TestCase):
             account_available(dict(entry, review="affiliation_unclear"), self.as_of)
         )
 
+    def test_weather_and_fire_language_is_not_a_place(self):
+        for text in [
+            "Strong winds",
+            "Rehab in progress",
+            "A brush fire",
+            "Christmas storm",
+            "Storm 65 mi NNE of Huntsville AL",
+            "Smoke in Midtown Manhattan",
+        ]:
+            with self.subTest(text=text):
+                self.assertIsNone(location(text)[0])
+        self.assertEqual(location("Fire in Brush, CO")[0], ("Brush", "CO"))
+
     def test_category_changes_recipient(self):
         for word, label, account in [
             ("ambulance", "medical", "@ATCEMS"),
