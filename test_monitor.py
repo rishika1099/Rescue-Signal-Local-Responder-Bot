@@ -299,3 +299,85 @@ class LiveSelfTest(unittest.TestCase):
         )
         self.user.post.assert_called_once()
         self.assertNotIn("mockuser", self.stdout.getvalue())
+
+
+class LoginTests(unittest.TestCase):
+    @patch.dict("os.environ", {"X_CLIENT_ID": "mock-client"})
+    @patch("x_login.requests.post")
+    @patch("x_login.receive_code", return_value="mock-code")
+    def test_login_modes(self, callback, post):
+        import x_login
+        from urllib.parse import urlsplit, parse_qs
+        import base64, hashlib
+
+        post.return_value = response(body={"access_token": "mock-token"})
+        for private in (False, True):
+            with patch("x_login.sys.stdin.isatty", return_value=True), patch(
+                "x_login.getpass", return_value="fake-secret"
+            ):
+                self.assertEqual(
+                    x_login.login(write=private, confidential=private), "mock-token"
+                )
+            url, state = callback.call_args.args
+            query = parse_qs(urlsplit(url).query)
+            self.assertEqual(query["state"], [state])
+            self.assertEqual(query["redirect_uri"], ["http://127.0.0.1:8080/callback"])
+            self.assertEqual("tweet.write" in query["scope"][0].split(), private)
+            self.assertNotIn("fake-secret", url)
+            kwargs = post.call_args.kwargs
+            self.assertFalse(kwargs["allow_redirects"])
+            self.assertEqual(
+                kwargs["auth"], ("mock-client", "fake-secret") if private else None
+            )
+            self.assertEqual("client_id" in kwargs["data"], not private)
+            verifier = kwargs["data"]["code_verifier"]
+            expected = (
+                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+                .decode()
+                .rstrip("=")
+            )
+            self.assertEqual(query["code_challenge"], [expected])
+
+    def test_callback_ignores_wrong_state(self):
+        import x_login
+
+        fake = MagicMock()
+        fake.__enter__.return_value = fake
+        with patch("x_login.HTTPServer", return_value=fake) as server, patch(
+            "x_login.webbrowser.open", return_value=True
+        ):
+
+            def send():
+                handler = MagicMock()
+                handler.headers = {"Host": "127.0.0.1:8080"}
+                handler.server = fake
+                handler.path = "/callback?state=other&code=bad"
+                server.call_args.args[1].do_GET(handler)
+                handler.send_error.assert_called_once_with(400)
+                self.assertIsNone(fake.code)
+                handler.path = "/callback?state=expected&code=good"
+                server.call_args.args[1].do_GET(handler)
+
+            fake.handle_request.side_effect = send
+            self.assertEqual(x_login.receive_code("mock", "expected"), "good")
+            self.assertEqual(server.call_args.args[0], ("127.0.0.1", 8080))
+
+    def test_auth_check_never_opens_stream_or_posts(self):
+        with patch(
+            "monitor.sys.argv", ["monitor.py", "auth-check", "--confidential"]
+        ), patch("monitor.login", return_value="fake-token") as login, patch(
+            "monitor.requests.Session"
+        ) as session, patch(
+            "monitor.sys.stdout", new_callable=io.StringIO
+        ) as stdout:
+            user = session.return_value.__enter__.return_value
+            user.get.return_value = response(
+                body={"data": {"id": "123", "username": "tester"}}
+            )
+            m.main()
+            login.assert_called_once_with(confidential=True)
+            user.get.assert_called_once_with(
+                "https://api.x.com/2/users/me", timeout=20, allow_redirects=False
+            )
+            user.post.assert_not_called()
+            self.assertNotIn("fake-token", stdout.getvalue())
