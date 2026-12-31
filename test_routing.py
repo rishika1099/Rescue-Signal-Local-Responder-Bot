@@ -1,8 +1,11 @@
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+import geonamescache
+
 from bot import HASHTAG, draft, get_recent_tweet
-from routing import route, directory, location
+from routing import route, directory, location, coverage_table
 
 
 class LocalAgencyTests(unittest.TestCase):
@@ -19,6 +22,32 @@ class LocalAgencyTests(unittest.TestCase):
                 )
                 self.assertTrue(result["source"].startswith("https://"))
 
+    def test_published_coverage(self):
+        states = {state for _, state, _ in directory()}
+        self.assertEqual(states, set(geonamescache.GeonamesCache().get_us_states()))
+        self.assertIn(
+            coverage_table(), Path(__file__).with_name("README.md").read_text()
+        )
+
+    def test_local_jurisdictions(self):
+        for place, label, handle in [
+            ("Charleston, SC", "fire", "@charleston_fire"),
+            ("Charleston, WV", "fire", "@charlestonfdwv"),
+            ("St. Paul, MN", "fire", "@stpaulfiredept"),
+            ("St Louis, MO", "flood", "@CityEMA"),
+            ("San José, CA", "fire", "@SJFD"),
+            ("Portland, OR", "fire", "@pdxfire"),
+            ("Maui County, Hawaii", "flood", "@CoMaui_MEMA"),
+            ("Fairfax County, Virginia", "fire", "@ffxfirerescue"),
+        ]:
+            with self.subTest(place=place):
+                result = route(f"{label} in {place}", label)
+                self.assertEqual(result["handle"], handle)
+                self.assertTrue(result["source_checked"])
+        self.assertEqual(
+            route("fire in Maui County, HI", "fire")["reason"], "no_verified_route"
+        )
+
     def test_category_changes_recipient(self):
         for word, label, account in [
             ("ambulance", "medical", "@ATCEMS"),
@@ -32,7 +61,14 @@ class LocalAgencyTests(unittest.TestCase):
     def test_no_unsafe_fallback(self):
         for text in [
             "fire",
-            "fire in Portland, OR",
+            "fire in Portland, ME",
+            "fire in Charleston",
+            "fire near Portland, OR",
+            "fire in Fairfax, VA",
+            "fire in Fairfax County",
+            "fire in Arlington County, TX",
+            "fire in Miami, FL",
+            "fire in Miami-Dade County, FL and Orlando, FL",
             "fire in Austin",
             "fire in Houston, MO",
             "fire in Chicago, TX",

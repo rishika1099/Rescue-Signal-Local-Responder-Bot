@@ -1,6 +1,7 @@
 """Resolve a place mention to a sourced agency draft. Never contact a service."""
 
 import csv
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 import re
@@ -49,6 +50,7 @@ def directory():
         encoding="utf-8", newline=""
     ) as f:
         for row in csv.DictReader(f):
+            date.fromisoformat(row["source_checked"])
             source = urlsplit(row["source"])
             if not (
                 re.fullmatch(r"@[a-zA-Z0-9_]{1,15}", row["handle"])
@@ -57,15 +59,34 @@ def directory():
                 and (
                     source.hostname.endswith(".gov")
                     or source.hostname
-                    in {"lafd.org", "dallascityhall.com", "www.denvergov.org"}
+                    in {
+                        "lafd.org",
+                        "dallascityhall.com",
+                        "www.denvergov.org",
+                        "www.muni.org",
+                        "www.cityofboise.org",
+                        "www.bereadylexington.com",
+                        "www.arlingtonva.us",
+                        "www.readygallatin.com",
+                        "doverfire.org",
+                        "colafire.net",
+                        "indianapolisems.org",
+                        "www.hindscountyms.com",
+                        "www.ccems.org",
+                        "www.ohiocountyemergency.com",
+                        "charlestonfire.org",
+                        "www.metro911.org",
+                    }
                 )
             ):
                 raise ValueError("Invalid agency directory entry")
             for service in row["services"].split():
-                key = (row["city"], row["state"], service)
+                key = (row["locality"], row["state"], service)
                 if key in index or service not in SERVICES.values():
                     raise ValueError("Invalid or duplicate route")
-                index[key] = {k: row[k] for k in ("agency", "handle", "source")}
+                index[key] = {
+                    k: row[k] for k in ("agency", "handle", "source", "source_checked")
+                }
     return index
 
 
@@ -80,6 +101,12 @@ def geography():
             cities.setdefault(c["name"].casefold(), {})[c["admin1code"]] = c["name"]
     for name in BOROUGHS:
         cities.setdefault(name, {})["NY"] = "New York City"
+    for locality, state, _ in directory():
+        if locality.endswith(" County"):
+            cities.setdefault(locality.casefold(), {})[state] = locality
+    cities["st. paul"] = cities["saint paul"]
+    cities["st louis"] = cities["st. louis"]
+    cities["san josé"] = cities["san jose"]
     return cities, states
 
 
@@ -126,6 +153,8 @@ def location(text):
         hint = re.search(
             r"(?:^|\b(?:in|at|near|from|to|outside|and|or)|[#:/])\s*$", before, re.I
         )
+        if name.endswith(" county") and not state:
+            return None, "ambiguous_county"
         if not state and name not in ALIASES and not hint:
             continue
         if (
@@ -183,6 +212,7 @@ def route(text, label):
         agency=None,
         handle=None,
         source=None,
+        source_checked=None,
         tagged_draft=None,
         reason=reason,
     )
@@ -208,3 +238,24 @@ def route(text, label):
         f"{entry['handle']} Unverified {label} report in {city}, {state}. For situational awareness only."
     )
     return result
+
+
+def coverage_table():
+    """Build the README service matrix from the same entries used by the bot."""
+    routes = directory()
+    places = sorted({(state, name) for name, state, _ in routes})
+    lines = [
+        "| State | City or county | Fire | Medical | Emergency management |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for state, name in places:
+        cells = [state, name]
+        for service in ("fire", "medical", "emergency"):
+            entry = routes.get((name, state, service))
+            cells.append(f"[{entry['handle']}]({entry['source']})" if entry else "")
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    print(coverage_table())
