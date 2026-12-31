@@ -2,3 +2,4 @@ torch==2.13.0
 transformers==5.15.0
 safetensors==0.8.0
 geonamescache==2.0.0
+requests==2.33.1
