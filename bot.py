@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from routing import route
 from disaster import MODEL, LABELS, load_model, classify_tweet
 
 HASHTAG = "#RescueSignal"
@@ -77,17 +78,20 @@ def draft(post, tag, assets):
         class_id=LABELS.index(label),
         reply=dict(
             in_reply_to_status_id=post["id"],
-            text=f"{prefix}Your {label} report has been flagged for review. No emergency service has been contacted.",
+            text=f"{prefix}Your {label} report has been flagged for review. No emergency service has been contacted. For immediate help in the US, call 911.",
         ),
         notification=dict(
-            suggested_team=DESKS[label], source_id=post["id"], report=body
+            suggested_team=DESKS[label],
+            source_id=post["id"],
+            report=body,
+            **route(body, label),
         ),
     )
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="RescueSignal | Classify the latest matching post and prepare unsent drafts."
+        description="Rescue Signal | Classify the latest matching post and prepare unsent drafts."
     )
     parser.add_argument(
         "archive", nargs="?", default="-", help="Twitter JSON file, or - for stdin"

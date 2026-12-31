@@ -1,8 +1,8 @@
-# RescueSignal
+# Rescue Signal
 
 **Tweets-based Disaster Detection and Notification**
 
-RescueSignal finds the latest English post tagged **#RescueSignal** in a Twitter archive, classifies the disaster type with BERT, and prepares a reply and a team notification for review. Both drafts stay local. The application does not monitor X, send messages or dispatch help.
+Rescue Signal finds the latest English post tagged **#RescueSignal** in a Twitter archive, classifies the disaster type with BERT, and prepares a reply and a location-based agency mention for review. Both drafts stay local. The application does not monitor X, send messages or dispatch help.
 
 ## Set up
 
@@ -29,6 +29,26 @@ python bot.py < posts.json
 Pass an array, a single post, or a response with a `statuses` or `data` array. Each post needs a decimal Twitter ID (`id_str`, `tweet_id` or `id`) and `full_text` or `text`. Include `lang` and `user.screen_name` or `username` when available. Missing language is assumed to be English. Use a US-scoped archive. The bot does not infer the writer's country.
 
 Matching is case-insensitive and respects hashtag boundaries. The largest matching Twitter ID wins. A match returns JSON containing the category, class ID, reply linked to the original ID, and a suggested response team. The status is `pending_review` and `sent` is false. A missing match or an empty tagged message produces no drafts. Output can include the writer's handle and original message. Keep archives and output private.
+
+## Local responder tags
+
+A tweet that says `Need an ambulance in Austin, TX #RescueSignal` produces this **unsent** agency draft.
+
+> @ATCEMS Unverified medical report in Austin, TX. For situational awareness only.
+
+Austin lists separate [EMS and fire accounts](https://www.austintexas.gov/communications/news/spring-festival-season-2026-kicks-week). The [agency directory](agencies.csv) links every handle to its government or department source. Public accounts may be operated by communications staff. An account mention does not summon responders. [Call 911 for an immediate emergency in the US](https://www.911.gov/calling-911/).
+
+The local lookup uses [GeoNames](https://www.geonames.org/) via geonamescache and checks a city against its state. Prefer explicit city and state pairs. A few unambiguous names and aliases such as NYC also work. Names in URLs and account handles are ignored. Ambiguous, conflicting or unsupported locations, uncertain incident types and unmapped services require manual review. This is a city mention heuristic. It cannot establish an exact incident location or jurisdiction.
+
+| Coverage | Cities |
+| --- | --- |
+| Fire, medical and emergency management | Austin, Chicago, Houston, Los Angeles, New York City, Philadelphia, San Francisco, Washington DC |
+| Fire and medical | Boston, Dallas, Phoenix, San Diego, Seattle |
+| Fire and emergency management | Denver |
+
+Fire and explosion use fire accounts. Medical uses local EMS or the fire agency providing that service. Floods, storms, earthquakes and volcanic events use emergency management for awareness. Pollution requires manual routing. The directory covers 14 cities. Expand it only after checking the agency's service area and official account page.
+
+Inspect `notification.location`, `agency`, `handle`, `source`, `service` and `reason`. Only `notification.tagged_draft` contains the proposed public message. It omits names, addresses and original text. If it is null, no mention was prepared. The separate local `report` field preserves the source text for human review. Keep the full JSON private. Verify the location, hazard, agency and current handle before any external use.
 
 ## Classification
 
