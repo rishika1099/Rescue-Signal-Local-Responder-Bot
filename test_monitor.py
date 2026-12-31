@@ -112,7 +112,9 @@ class ShadowTests(unittest.TestCase):
         self.assertEqual(m.find_rule(session, install=True), "77")
         session.post.assert_called_once_with(
             m.RULES,
-            json={"add": [{"value": "#RescueSignalSOS", "tag": "rescue-signal-shadow"}]},
+            json={
+                "add": [{"value": "#RescueSignalSOS", "tag": "rescue-signal-shadow"}]
+            },
             timeout=20,
             allow_redirects=False,
         )
@@ -171,3 +173,129 @@ class ShadowTests(unittest.TestCase):
             m.main()
             self.assertFalse(json.loads(output.getvalue())["sent"])
             session.assert_not_called()
+
+
+class LiveSelfTest(unittest.TestCase):
+    scenario = "TEST ONLY. No emergency. Simulated fire in Austin, TX. @tester #RescueSignalSOS"
+
+    def setUp(self):
+        from datetime import date
+
+        self.user = MagicMock()
+        self.user.get.return_value = response(
+            body={"data": {"id": "123", "username": "Tester"}}
+        )
+        self.user.post.return_value = response(201, {"data": {"id": "789"}})
+        self.stdout = self.enterContext(
+            patch("monitor.sys.stdout", new_callable=io.StringIO)
+        )
+        self.enterContext(patch("monitor.log"))
+        self.enterContext(patch("routing.utc_today", return_value=date(2026, 12, 31)))
+        self.classify = self.enterContext(
+            patch("bot.classify_tweet", return_value="fire")
+        )
+        self.valid = event("45", self.scenario, author_id="123")
+
+    def run_live(self, *lines):
+        m.live_test(lines, None, "77", m.HASHTAG, self.user)
+
+    def test_private_preview_and_single_public_self_reply(self):
+        self.run_live(self.valid, self.valid)
+        preview, posted = map(json.loads, self.stdout.getvalue().splitlines())
+        self.assertEqual(preview["agency"], "Austin Fire Department")
+        self.assertEqual(preview["would_tag"], "@austinfiredept")
+        self.assertFalse(preview["sent"])
+        self.assertTrue(posted["sent"])
+        self.assertEqual(posted["reply_id"], "789")
+        self.user.post.assert_called_once_with(
+            "https://api.x.com/2/tweets",
+            json={
+                "text": "@Tester Rescue Signal self-test complete. No emergency. No responders contacted.",
+                "reply": {"in_reply_to_tweet_id": "45"},
+            },
+            timeout=20,
+            allow_redirects=False,
+        )
+
+    def test_replay_preview_is_local(self):
+        (preview,) = m.monitor([self.valid], None)
+        self.assertFalse(preview["sent"])
+        self.assertEqual(preview["would_tag"], "@austinfiredept")
+        self.assertNotIn("tagged_draft", preview)
+
+    def test_ignore_unrelated_or_unsafe_inputs(self):
+        self.run_live(
+            event(text=self.scenario, author_id="456"),
+            event(text=self.scenario),
+            event(text=self.scenario.replace("@tester", "@another"), author_id="123"),
+            event(text=self.scenario + " @another", author_id="123"),
+            event(
+                text=self.scenario,
+                author_id="123",
+                referenced_tweets=[{"type": "replied_to"}],
+            ),
+            event(text=self.scenario, author_id="123", lang="fr"),
+            event(text="fire in Austin, TX @Tester #RescueSignalSOS", author_id="123"),
+        )
+        self.user.post.assert_not_called()
+        self.classify.assert_not_called()
+
+    def test_no_eligible_team(self):
+        self.run_live(
+            event(text=self.scenario.replace("Austin, TX", "Austin"), author_id="123")
+        )
+        self.assertEqual(json.loads(self.stdout.getvalue())["reason"], "ambiguous_city")
+        self.user.post.assert_not_called()
+
+    def test_never_post_as_agency(self):
+        self.user.get.return_value = response(
+            body={"data": {"id": "123", "username": "AustinFireDept"}}
+        )
+        with self.assertRaises(m.MonitorError):
+            self.run_live(self.valid)
+        self.user.post.assert_not_called()
+
+    def test_no_retry_after_uncertain_delivery(self):
+        self.user.post.side_effect = requests.Timeout()
+        with self.assertRaisesRegex(m.MonitorError, "delivery unknown"):
+            self.run_live(self.valid, self.valid)
+        self.user.post.assert_called_once()
+        self.assertFalse(json.loads(self.stdout.getvalue())["sent"])
+
+    def test_reject_app_token_for_user(self):
+        with patch("monitor.sys.argv", ["monitor.py", "live-test"]), patch.dict(
+            "os.environ", {"X_BEARER_TOKEN": "mock", "X_USER_ACCESS_TOKEN": "mock"}
+        ), patch("monitor.requests.Session") as session, patch(
+            "monitor.sys.stderr"
+        ), self.assertRaises(
+            SystemExit
+        ):
+            m.main()
+        session.assert_not_called()
+
+    def test_cli_separates_read_and_write_tokens(self):
+        app = MagicMock()
+        app.get.side_effect = [
+            response(body={"data": [{"value": m.HASHTAG, "id": "77"}]}),
+            response(lines=[self.valid]),
+        ]
+        app.__enter__.return_value = app
+        self.user.__enter__.return_value = self.user
+        app.headers = {}
+        self.user.headers = {}
+        with patch("monitor.sys.argv", ["monitor.py", "live-test"]), patch.dict(
+            "os.environ",
+            {"X_BEARER_TOKEN": "mockapp", "X_USER_ACCESS_TOKEN": "mockuser"},
+        ), patch("monitor.requests.Session", side_effect=[app, self.user]), patch(
+            "monitor.load_model", return_value=None
+        ):
+            m.main()
+        self.assertEqual(app.headers["Authorization"], "Bearer mockapp")
+        self.assertEqual(self.user.headers["Authorization"], "Bearer mockuser")
+        self.assertIn("author_id", app.get.call_args.kwargs["params"]["tweet.fields"])
+        app.post.assert_not_called()
+        self.user.get.assert_called_once_with(
+            "https://api.x.com/2/users/me", timeout=20, allow_redirects=False
+        )
+        self.user.post.assert_called_once()
+        self.assertNotIn("mockuser", self.stdout.getvalue())

@@ -2,7 +2,7 @@
 
 Rescue Signal watches for **#RescueSignalSOS** from any public author through X's filtered stream. It can also replay saved events offline. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
 
-**Shadow mode only.** The monitor starts only when explicitly launched. It prints local JSON with `sent: false`. It cannot publish, reply, message agencies or dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
+**Shadow mode by default.** Replay and watch keep results local. The optional [live self-test](#live-self-test) can publish a fixed reply to your own test post. Rescue Signal cannot dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
 
 ## Code architecture
 
@@ -21,6 +21,9 @@ flowchart TB
     CSV[("agencies.csv")] --> R
     R --> O["Local review result"]
     M -->|Review only| O
+    X -->|live-test| L["Check owner and test format"]
+    L --> D
+    O -->|Eligible live self-test only| P["Fixed self-reply via X API"]
 ```
 
 ## Shadow monitoring
@@ -71,7 +74,9 @@ flowchart TD
     Seen -->|No| Check{"English original or reply<br/>without a known foreign place?"}
     Check -->|No| Review["Review without a tag"]
     Check -->|Yes| Test{"Marked TEST ONLY?"}
-    Test -->|Yes| Place["Check location only"]
+    Test -->|Yes| Sim{"Simulation prefix?"}
+    Sim -->|Yes| Model
+    Sim -->|No| Place["Check location only"]
     Place --> Local
     Test -->|No| Model["Classify the message"]
     Model --> Route{"Clear incident and supported US location?"}
@@ -86,6 +91,33 @@ flowchart TD
 The monitor processes each delivered match, regardless of author. It uses long-form text when present and ignores hashtags found only in links. Reposts, unknown or non-English languages, and known non-US places receive review records without agency suggestions. Without country metadata, US place matching is heuristic. A hashtag alone produces an empty-message record.
 
 The last 10,000 matching IDs stay in memory across reconnects. Restarting clears them. Temporary failures trigger backoff. Slow processing, disconnects and X delivery limits can cause gaps. There is no automatic backfill.
+
+## Live self-test
+
+Only `python monitor.py live-test` can publish. It waits for one public original post by the authenticated user. The post must include the exact test prefix below, the selected hashtag and a single mention of that same account. The monitor prints the proposed agency locally. When a route qualifies, it **automatically publishes one public self-reply** and exits. It never sends the proposed agency tag.
+
+### Preview without an API token
+
+```sh
+python monitor.py replay <<'JSONL'
+{"data":{"id":"45","lang":"en","text":"TEST ONLY. No emergency. Simulated fire in Austin, TX. @tester #RescueSignalSOS"}}
+JSONL
+```
+
+Look for `agency`, `would_tag` and `source` in the local JSON. This example selects Austin Fire Department and `@austinfiredept` while its directory evidence remains current. An ambiguous location or expired account produces no tag. The shorter `TEST ONLY` format without the simulation prefix still checks only location.
+
+### Authorize and run later
+
+1. In the [X Developer Console](https://developer.x.com/), configure an app with filtered stream and post creation access. Review usage limits and charges. Set the app bearer token in `X_BEARER_TOKEN`.
+2. Enable OAuth 2.0 user authentication. Authorize your personal account with the [authorization code flow with PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code) and [scopes](https://docs.x.com/fundamentals/authentication/guides/v2-authentication-mapping) `tweet.read`, `users.read` and `tweet.write`. Supply the resulting user access token in `X_USER_ACCESS_TOKEN`. The CLI expects an existing token and does not run the OAuth login or refresh tokens. Keep both tokens private.
+3. Stop any existing watch session for this app. Run `python monitor.py install-rule` once for the hashtag, then `python monitor.py live-test`. Check the handle returned by [X account lookup](https://docs.x.com/x-api/users/get-my-user). Press Ctrl+C to cancel before posting.
+4. After the stream connects, use the sample shown in your terminal with your actual handle. Keep the test disclaimer. Use a fictional scenario and a city, without a private address or any other mentions.
+
+Example public reply with a placeholder handle
+
+> @tester Rescue Signal self-test complete. No emergency. No responders contacted.
+
+The reply contains no incident details, responder handles or monitoring hashtag. The original post and reply can both be public. X may restrict [API replies](https://docs.x.com/x-api/posts/manage-tweets/introduction). A preview with `sent: false` means no success has been confirmed. Look for `status: posted`, `sent: true` and a reply ID. If delivery is uncertain, check the account before restarting. Writes are never retried automatically.
 
 ## Set up
 
