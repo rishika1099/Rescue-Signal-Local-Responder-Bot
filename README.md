@@ -1,8 +1,82 @@
 # Rescue Signal
 
-**Tweets-based Disaster Detection and Notification**
+Rescue Signal watches for **#RescueSignal** from any public author through X's filtered stream. It can also replay saved events offline. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
 
-Rescue Signal finds the latest English post tagged **#RescueSignal** in a Twitter archive, classifies the disaster type with BERT, and prepares a reply and a location-based agency mention for review. Both drafts stay local. The application does not monitor X, send messages or dispatch help.
+**Shadow mode only.** The monitor starts only when explicitly launched. It prints local JSON with `sent: false`. It cannot publish, reply, message agencies or dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
+
+## Code architecture
+
+```mermaid
+flowchart TB
+    X["X API filtered stream"] -->|watch| M["monitor.py<br/>Filter events and deduplicate IDs"]
+    F["Saved JSON lines"] -->|replay| M
+    A["Archive JSON"] --> B["bot.py<br/>get_recent_tweet"]
+    M -->|Eligible posts| D["bot.py<br/>draft"]
+    B -->|Newest match| D
+    T["train_disaster.py"] --> W[("Local BERT checkpoint")]
+    W --> C["disaster.py<br/>classify_tweet"]
+    D --> C
+    C -->|Category| R["routing.py<br/>route"]
+    G[("GeoNames")] --> R
+    CSV[("agencies.csv")] --> R
+    R --> O["Local review result"]
+    M -->|Review only| O
+```
+
+## Shadow monitoring
+
+The default hashtag is `#RescueSignal`. Use `--hashtag '#RescueSignalPing'` to try a more distinctive name. A hashtag can be used by anyone. Treat every match as unverified.
+
+### Offline replay
+
+After [setup](#set-up), pipe one X API event per line to the monitor. This works without credentials. These examples stay on your computer.
+
+```sh
+python monitor.py replay <<'JSONL'
+{"data":{"id":"1","lang":"en","text":"Fire in Seattle, WA #RescueSignal"}}
+{"data":{"id":"2","lang":"en","text":"Flood in Austin, TX #rescuesignal"}}
+JSONL
+```
+
+### Connecting later
+
+Use an app with [X Filtered Stream access](https://docs.x.com/x-api/posts/filtered-stream/introduction). Review usage charges and limits first. Supply the app bearer token through the environment variable `X_BEARER_TOKEN`. Keep it out of source files and command arguments.
+
+The following commands contact X. Run them only when ready to connect.
+
+```sh
+python monitor.py install-rule
+python monitor.py watch
+```
+
+- `install-rule` reuses an exact hashtag rule or adds one [persistent app rule](https://docs.x.com/x-api/posts/filtered-stream/quickstart). It never deletes or replaces rules.
+- `watch` reads the rule ID and [opens the stream](https://docs.x.com/x-api/stream/stream-filtered-posts). It ignores other rules on the same app. Stop with Ctrl+C. Stopping leaves the rule installed.
+- To switch tags, pass the same `--hashtag` to both commands. Review obsolete rules separately because they can still generate traffic. Each monitor run follows one tag.
+- Output omits the author's name and original text. Keep the JSON private because post IDs, locations and suggested agencies can identify an incident.
+
+### How one event moves through the monitor
+
+```mermaid
+flowchart TD
+    E["Stream event"] --> H{"Exact hashtag and matching rule?"}
+    H -->|No| Skip["Skip"]
+    H -->|Yes| Seen{"ID already seen?"}
+    Seen -->|Yes| Skip
+    Seen -->|No| Check{"English original or reply<br/>without a known foreign place?"}
+    Check -->|No| Review["Review without a tag"]
+    Check -->|Yes| Model["Classify the message"]
+    Model --> Route{"Clear incident and supported US location?"}
+    Route -->|No| Review
+    Route -->|Yes| Recent{"Agency evidence still current?"}
+    Recent -->|No| Review
+    Recent -->|Yes| Draft["Prepare an unsent mention"]
+    Review --> Local["Local JSON output"]
+    Draft --> Local
+```
+
+The monitor processes each delivered match, regardless of author. It uses long-form text when present and ignores hashtags found only in links. Reposts, unknown or non-English languages, and known non-US places receive review records without agency suggestions. Without country metadata, US place matching is heuristic. A hashtag alone produces an empty-message record.
+
+The last 10,000 matching IDs stay in memory across reconnects. Restarting clears them. Temporary failures trigger backoff. Slow processing, disconnects and X delivery limits can cause gaps. There is no automatic backfill.
 
 ## Set up
 
