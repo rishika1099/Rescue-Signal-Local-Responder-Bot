@@ -1,14 +1,16 @@
 # Rescue Signal
 
-Rescue Signal watches for **#RescueSignalSOS** from any public author through X's filtered stream. It can also replay saved events offline. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
+Rescue Signal can [check a public tweet URL for free](#check-a-tweet-url-for-free), replay saved events offline or watch for **#RescueSignalSOS** through X's filtered stream. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
 
-**Shadow mode by default.** Replay and watch keep results local. The optional [live self-test](#live-self-test) can publish a fixed reply to your own test post. Rescue Signal cannot dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
+**Shadow mode by default.** URL previews, replay and watch keep results local. The optional [live self-test](#live-self-test) can publish a fixed reply to your own test post. Rescue Signal cannot dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
 
 ## Code architecture
 
 ```mermaid
 flowchart TB
     X["X API filtered stream"] -->|watch| M["monitor.py<br/>Filter events and deduplicate IDs"]
+    U["Public X or Twitter link"] --> E["tweet_url.py<br/>Read public embed"]
+    E -->|Local preview| D
     F["Saved JSON lines"] -->|replay| M
     A["Archive JSON"] --> B["bot.py<br/>get_recent_tweet"]
     M -->|Eligible posts| D["bot.py<br/>draft"]
@@ -25,6 +27,37 @@ flowchart TB
     L --> D
     O -->|Eligible live self-test only| P["Fixed self-reply via X API"]
 ```
+
+## Check a tweet URL for free
+
+After [setup](#set-up), run this command and paste a public post link at the prompt.
+
+```sh
+python3 monitor.py url
+```
+
+You can also supply the link directly. Replace the placeholder with the actual URL and keep the quotes around links with query parameters.
+
+```sh
+python3 monitor.py url 'https://x.com/USERNAME/status/POST_ID'
+```
+
+This command reads one public post through [X's unauthenticated oEmbed endpoint](https://docs.x.com/x-for-websites/oembed-api). It needs internet access and the local model. It uses no developer credentials or paid API endpoints. It never opens a stream or publishes a reply. The hashtag is optional. X and Twitter links are accepted, and tracking parameters are removed before lookup.
+
+For example, an offline test with the simulated text `TEST ONLY. No emergency. Simulated fire in Austin, TX. #RescueSignalSOS` gave these results.
+
+| Field | Result |
+| --- | --- |
+| Classification | fire |
+| Location | Austin, TX |
+| Suggested team | fire and rescue |
+| Agency | Austin Fire Department |
+| Would tag | @austinfiredept |
+| Sent | false |
+
+The terminal also shows the agency source and routing reason. A missing, ambiguous or unsupported location, an uncertain incident or stale account evidence leaves `would_tag` empty. A short `TEST ONLY` message without the full simulation prefix checks location alone.
+
+Only the embedded text is analyzed. X may omit parts of long posts. The command cannot read protected or deleted posts, infer a location from images or use GPS. It relies on the embedded language label and US place names. Treat the category as a topic prediction and check the location before relying on the suggestion.
 
 ## Shadow monitoring
 

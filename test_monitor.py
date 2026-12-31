@@ -381,3 +381,131 @@ class LoginTests(unittest.TestCase):
             )
             user.post.assert_not_called()
             self.assertNotIn("fake-token", stdout.getvalue())
+
+
+class URLPreviewTests(unittest.TestCase):
+    url = "https://mobile.twitter.com/person/status/123/photo/1?s=20#tracking"
+
+    def setUp(self):
+        from datetime import date
+
+        self.enterContext(patch("routing.utc_today", return_value=date(2026, 12, 31)))
+        self.client = self.enterContext(
+            patch("tweet_url.requests.Session")
+        ).return_value.__enter__.return_value
+
+    def embed(self, text, lang="en"):
+        self.client.get.return_value = response(
+            body={
+                "url": "https://twitter.com/person/status/123",
+                "html": f'<blockquote class="twitter-tweet"><p lang="{lang}">{text}</p>Chicago, IL</blockquote><script>flood</script>',
+            }
+        )
+
+    def test_url_cli_without_credentials_or_hashtag(self):
+        self.embed(
+            'Fire &amp; smoke<br>in Austin, TX <a href="https://t.co/demo">Seattle, WA</a>'
+        )
+        with patch.dict("os.environ", {}, clear=True), patch(
+            "monitor.sys.argv", ["monitor.py", "url", self.url]
+        ), patch("monitor.sys.stdout", new_callable=io.StringIO) as output, patch(
+            "monitor.load_model", return_value=None
+        ), patch(
+            "bot.classify_tweet", return_value="fire"
+        ) as model, patch(
+            "monitor.login"
+        ) as login:
+            m.main()
+        model.assert_called_once_with("Fire & smoke in Austin, TX", None)
+        login.assert_not_called()
+        data = json.loads(output.getvalue())
+        self.assertEqual(data["category"], "fire")
+        self.assertEqual(data["location"], "Austin, TX")
+        self.assertEqual(data["agency"], "Austin Fire Department")
+        self.assertEqual(data["would_tag"], "@austinfiredept")
+        self.assertFalse(data["sent"])
+        self.assertNotIn("smoke", output.getvalue())
+        self.client.post.assert_not_called()
+        self.client.get.assert_called_once()
+        call = self.client.get.call_args
+        self.assertEqual(call.args, ("https://publish.x.com/oembed",))
+        self.assertFalse(call.kwargs["allow_redirects"])
+        self.assertEqual(
+            call.kwargs["params"]["url"], "https://x.com/person/status/123"
+        )
+
+    def test_reject_bad_links_before_any_request(self):
+        for url in [
+            "https://x.com.evil.example/user/status/123",
+            "https://x.com@evil.example/user/status/123",
+            "https://x.com/person",
+            "https://x.com/person/status/no",
+            "file:///tmp/example",
+            "https://x.com/person/status/123/extra",
+        ]:
+            with self.subTest(url=url), self.assertRaises(m.tweet_url.PostLookupError):
+                m.url_preview(url)
+        self.client.get.assert_not_called()
+
+    def test_inaccessible_or_invalid_post(self):
+        for reply in [
+            response(404),
+            response(429),
+            response(302),
+            response(body={"url": "https://x.com/test/status/321", "html": "wrong"}),
+            response(body={"url": self.url, "html": "<p>no post</p>"}),
+        ]:
+            self.client.get.return_value = reply
+            with self.assertRaises(m.tweet_url.PostLookupError):
+                m.url_preview(self.url)
+        self.client.get.side_effect = requests.Timeout()
+        with self.assertRaises(m.tweet_url.PostLookupError):
+            m.url_preview(self.url)
+
+    def test_unknown_language_or_location(self):
+        self.embed("Fuego en Austin, TX", "es")
+        with patch("monitor.load_model") as model:
+            self.assertEqual(m.url_preview(self.url)["reason"], "review_language")
+            self.embed("TEST ONLY. No emergency in Austin, TX.")
+            self.assertEqual(m.url_preview(self.url)["status"], "location_test")
+            model.assert_not_called()
+        self.embed("Fire in Austin")
+        with patch("monitor.load_model"), patch(
+            "bot.classify_tweet", return_value="fire"
+        ):
+            result = m.url_preview(self.url)
+        self.assertIsNone(result["would_tag"])
+        self.assertEqual(result["reason"], "ambiguous_city")
+
+    def test_simulation_with_local_bert(self):
+        from disaster import MODEL
+
+        if not (MODEL / "config.json").exists():
+            self.skipTest("Local checkpoint required")
+        self.embed(
+            'TEST ONLY. No emergency. Simulated fire in Austin, TX. <a href="https://x.com/hashtag/RescueSignalSOS">#RescueSignalSOS</a>'
+        )
+        result = m.url_preview("https://x.com/i/web/status/123")
+        self.assertEqual(result["category"], "fire")
+        self.assertEqual(result["would_tag"], "@austinfiredept")
+        self.assertFalse(result["sent"])
+
+    def test_paste_url_with_tokens_present(self):
+        self.embed("Flood in Austin, TX")
+        with patch.dict(
+            "os.environ", {"X_BEARER_TOKEN": "fake", "X_USER_ACCESS_TOKEN": "fake"}
+        ), patch("monitor.sys.argv", ["monitor.py", "url"]), patch(
+            "monitor.sys.stdin.isatty", return_value=True
+        ), patch(
+            "builtins.input", return_value=self.url
+        ), patch(
+            "monitor.sys.stdout", new_callable=io.StringIO
+        ) as output, patch(
+            "monitor.load_model"
+        ), patch(
+            "bot.classify_tweet", return_value="flood"
+        ):
+            m.main()
+        self.assertEqual(json.loads(output.getvalue())["would_tag"], "@AustinHSEM")
+        self.assertNotIn("fake", str(self.client.mock_calls))
+        self.client.post.assert_not_called()

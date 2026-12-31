@@ -1,4 +1,4 @@
-"""X filtered stream with shadow monitoring and a one-shot self-test. Replay never needs credentials or a network."""
+"""Check a public tweet URL without credentials, replay offline, or monitor X. Only live-test can publish."""
 
 import argparse
 from collections import deque
@@ -10,6 +10,7 @@ import time
 
 import requests
 
+import tweet_url
 from x_login import login, LoginError
 from bot import HASHTAG, draft, pattern
 from disaster import load_model
@@ -205,16 +206,7 @@ def monitor(lines, assets, rule_id=None, capacity=10000, tag=HASHTAG):
         if not reason and TEST_PREFIX.match(post["text"].strip()):
             result.update(test_preview(post, tag, assets))
         elif not reason and re.search(r"\btest only\b", post["text"], re.I):
-            place, issue = location(pattern(tag).sub(" ", post["text"]))
-            result.update(
-                status="location_test",
-                reason=issue or "test_only",
-                location=", ".join(place) if place else None,
-                category=None,
-                agency=None,
-                handle=None,
-                tagged_draft=None,
-            )
+            result.update(location_test(post, tag))
         elif not reason:
             out = draft(post, tag, assets)
             notice = out.get("notification", {})
@@ -231,6 +223,19 @@ def monitor(lines, assets, rule_id=None, capacity=10000, tag=HASHTAG):
 TEST_PREFIX = re.compile(r"^TEST ONLY[.] No emergency[.]\s+Simulated\s+", re.I)
 
 
+def location_test(post, tag):
+    place, issue = location(pattern(tag).sub(" ", post["text"]))
+    return dict(
+        status="location_test",
+        reason=issue or "test_only",
+        location=", ".join(place) if place else None,
+        category=None,
+        agency=None,
+        handle=None,
+        tagged_draft=None,
+    )
+
+
 def test_preview(post, tag, assets):
     scenario = re.sub(r"@[A-Za-z0-9_]+", " ", TEST_PREFIX.sub("", post["text"].strip()))
     result = draft(dict(post, text=scenario), tag, assets)
@@ -243,9 +248,34 @@ def test_preview(post, tag, assets):
         location=notice.get("location"),
         would_tag=notice.get("handle"),
         agency=notice.get("agency"),
+        suggested_team=notice.get("suggested_team"),
         source=notice.get("source"),
         reason=notice.get("reason", result["status"]),
     )
+
+
+def url_preview(value, tag=HASHTAG):
+    post, lang = tweet_url.fetch_post(value)
+    result = dict(
+        mode="url",
+        status="preview",
+        sent=False,
+        source_id=post["id"],
+        category=None,
+        location=None,
+        suggested_team=None,
+        agency=None,
+        would_tag=None,
+        source=None,
+    )
+    text = post["text"]
+    if lang != "en":
+        result.update(status="pending_review", reason="review_language")
+    elif re.search(r"\btest only\b", text, re.I) and not TEST_PREFIX.match(text):
+        result.update(location_test(post, tag))
+    else:
+        result.update(test_preview(post, tag, load_model()))
+    return result
 
 
 def self_account(user):
@@ -338,7 +368,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",
-        choices=("replay", "install-rule", "watch", "auth-check", "live-test"),
+        choices=("url", "replay", "install-rule", "watch", "auth-check", "live-test"),
+    )
+    parser.add_argument(
+        "post_url", nargs="?", help="Public post link for the url command"
     )
     parser.add_argument(
         "--hashtag",
@@ -352,9 +385,19 @@ def main():
         help="Prompt privately for a Web App or Bot client secret",
     )
     args = parser.parse_args()
+    if args.command != "url" and args.post_url is not None:
+        parser.error("Only the url command accepts a post link.")
     if args.confidential and args.command not in ("auth-check", "live-test"):
         parser.error("--confidential is for auth-check and live-test only.")
     try:
+        if args.command == "url":
+            value = args.post_url
+            if value is None:
+                if not sys.stdin.isatty():
+                    parser.error("Provide a public X post URL.")
+                value = input("Paste a public X post URL and press Return: ")
+            print(json.dumps(url_preview(value, args.hashtag), indent=2))
+            return
         if args.command == "replay":
             for result in monitor(sys.stdin.buffer, load_model(), tag=args.hashtag):
                 print(json.dumps(result), flush=True)
@@ -396,9 +439,9 @@ def main():
                 stream_lines(session), assets, rule_id, tag=args.hashtag
             ):
                 print(json.dumps(result), flush=True)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         log("Stopped.")
-    except (LoginError, MonitorError) as exc:
+    except (tweet_url.PostLookupError, LoginError, MonitorError) as exc:
         parser.error(str(exc))
     except (requests.RequestException, ValueError, KeyError, OSError):
         parser.error("Check the local model, network and X API configuration.")
