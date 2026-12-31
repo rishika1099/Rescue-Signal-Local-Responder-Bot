@@ -39,7 +39,7 @@ class RoutingTests(unittest.TestCase):
             out = bot.draft(post, bot.HASHTAG, None)
             classifier.assert_called_once_with("Flash flood", None)
         self.assertEqual(out["reply"]["in_reply_to_status_id"], "21")
-        self.assertTrue(out["reply"]["text"].startswith("@local "))
+        self.assertNotIn("@local", out["reply"]["text"])
         self.assertEqual(out["notification"]["suggested_team"], "water rescue")
         self.assertFalse(out["sent"])
         self.assertEqual(set(bot.DESKS), set(LABELS))

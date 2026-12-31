@@ -4,7 +4,15 @@ import csv, json, random, sys, subprocess, gzip, hashlib, re
 from collections import Counter
 import torch
 from transformers import BertTokenizer, BertForSequenceClassification
-from disaster import LABELS, ROOT, MODEL, SEEDS, clean, standardize, load_model
+from disaster import (
+    MODEL_LABELS as LABELS,
+    ROOT,
+    MODEL,
+    SEEDS,
+    clean,
+    standardize,
+    load_model,
+)
 
 BASE = ROOT / "us"
 EXTRA = ROOT / "extra"

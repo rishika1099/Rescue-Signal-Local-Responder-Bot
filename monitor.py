@@ -12,7 +12,7 @@ import requests
 
 import tweet_url
 from x_login import login, LoginError
-from bot import HASHTAG, draft, pattern
+from bot import expanded_users, author_name, HASHTAG, draft, pattern
 from disaster import load_model
 from routing import directory, location
 
@@ -20,7 +20,8 @@ STREAM = "https://api.x.com/2/tweets/search/stream"
 RULES = STREAM + "/rules"
 FIELDS = {
     "tweet.fields": "author_id,created_at,lang,entities,note_tweet,geo,referenced_tweets",
-    "expansions": "geo.place_id",
+    "expansions": "author_id,geo.place_id",
+    "user.fields": "username",
     "place.fields": "country_code",
 }
 
@@ -166,7 +167,8 @@ def parse_event(event, rule_id, tag):
         reason = "review_repost"
     else:
         reason = None
-    return {"id": uid, "text": text, "name": None}, reason
+    users = expanded_users(event)
+    return {"id": uid, "text": text, "name": author_name(row, users)}, reason
 
 
 def events(lines, rule_id, tag):
@@ -237,7 +239,7 @@ def location_test(post, tag):
 
 
 def test_preview(post, tag, assets):
-    scenario = re.sub(r"@[A-Za-z0-9_]+", " ", TEST_PREFIX.sub("", post["text"].strip()))
+    scenario = TEST_PREFIX.sub("", post["text"].strip())
     result = draft(dict(post, text=scenario), tag, assets)
     notice = result.get("notification") or {}
     return dict(
@@ -327,6 +329,7 @@ def live_test(lines, assets, rule_id, tag, user):
             or mentions[0].casefold() != handle.casefold()
         ):
             continue
+        post["name"] = handle
         preview = dict(
             test_preview(post, tag, assets), mode="live-test", test_recipient=handle
         )

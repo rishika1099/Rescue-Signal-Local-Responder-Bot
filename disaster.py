@@ -5,7 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent / "data"
 MODEL = ROOT / "twitter-sentiment"
-LABELS = (
+MODEL_LABELS = (
     "cyclone",
     "earthquake",
     "explosion",
@@ -18,6 +18,7 @@ LABELS = (
     "typhoon",
     "volcano",
 )
+LABELS = MODEL_LABELS + ("extreme heat",)
 # A domain vocabulary supplies category anchors, including classes absent from
 # the US event archives. These are phrases, never counted as observed tweets.
 SEEDS = {
@@ -50,7 +51,7 @@ def load_model(path=MODEL):
     ).eval()
     if (
         tuple(model.config.id2label.get(i) for i in range(model.config.num_labels))
-        != LABELS
+        != MODEL_LABELS
     ):
         raise ValueError("Expected the report's eleven labels in appendix order")
     return tokenizer, model
@@ -59,13 +60,14 @@ def load_model(path=MODEL):
 # Normalize a single clear disaster signal to its domain term. Mixed or
 # implicit signals retain the entire message for contextual classification.
 CUES = {
+    "extreme heat": r"(?:extreme|excessive|dangerous|intense|record) ?heat|heat ?(?:wave|advisory|advisories|warning|emergency|alert)|cooling centers? (?:will be |are )?open",
     "cyclone": r"cyclon(?:e|ic)",
     "earthquake": r"earthquake|quake|aftershock|tremor|seismic activity|ground (?:is )?(?:shaking|moving|shook)",
     "explosion": r"explosion|exploded|bomb(?:ing)?|detonation|blast",
     "fire": r"fire|wildfire|forest fire|flames|(?:house|building|home) (?:is )?burning",
     "flood": r"flood(?:ing|ed|water)?|submerged|inundated|underwater|(?:river|water) (?:is )?(?:rising|overflowing|everywhere|all around|surrounding|pouring in)|surrounded by water",
     "hurricane": r"hurricane|storm surge",
-    "medical": r"medical|ambulance|paramedic|unconscious|heart attack|not breathing|cardiac arrest|overdose",
+    "medical": r"medical|ambulance|paramedic|unconscious|heart attack|not breathing|cardiac arrest|overdose|heat ?stroke|heat exhaustion",
     "pollution": r"pollution|smog|toxic (?:air|spill)|contaminated water",
     "tornado": r"tornado(?:es)?|twister|funnel cloud",
     "typhoon": r"typhoon",
@@ -73,20 +75,27 @@ CUES = {
 }
 
 
-def standardize(text):
+def incident_cues(text):
     text = clean(text)
     words = " ".join(re.findall("[a-z]+", text.lower()))
-    hits = [
+    return {
         name
         for name, cue in CUES.items()
         if re.search(r"\b(?:" + cue + r")s?\b", words)
-    ]
-    return hits[0] if len(hits) == 1 else text
+    }
+
+
+def standardize(text):
+    hits = incident_cues(text)
+    return next(iter(hits)) if len(hits) == 1 else clean(text)
 
 
 def classify_tweet(text, assets):
     import torch
 
+    cues = incident_cues(text)
+    if "extreme heat" in cues:
+        return "medical" if "medical" in cues else "extreme heat"
     tokenizer, model = assets
     inputs = tokenizer(
         standardize(text), return_tensors="pt", max_length=256, truncation=True

@@ -1,10 +1,10 @@
 # Rescue Signal
 
-Rescue Signal can [check a public tweet URL for free](#check-a-tweet-url-for-free), replay saved events offline or watch for **#RescueSignalSOS** through X's filtered stream. An English BERT classifier identifies the incident type, and a local directory suggests a US responder for human review.
+Rescue Signal can [check a public tweet URL for free](#check-a-tweet-url-for-free), replay saved events offline or watch for **#RescueSignalSOS** through X's filtered stream. Heat rules and an English BERT classifier identify the incident type, and a local directory suggests a US responder for human review.
 
 **Shadow mode by default.** URL previews, replay and watch keep results local. The optional [live self-test](#live-self-test) can publish a fixed reply to your own test post. Rescue Signal cannot dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
 
-[See six real post previews and screenshots](#real-us-emergency-posts)
+[See 14 real post previews and screenshots](#real-us-emergency-posts)
 
 ## Code architecture
 
@@ -18,7 +18,7 @@ flowchart TB
     M -->|Eligible posts| D["bot.py<br/>draft"]
     B -->|Newest match| D
     T["train_disaster.py"] --> W[("Local BERT checkpoint")]
-    W --> C["disaster.py<br/>classify_tweet"]
+    W --> C["disaster.py<br/>Heat rules and BERT"]
     D --> C
     C -->|Category| R["routing.py<br/>route"]
     G[("GeoNames")] --> R
@@ -59,45 +59,65 @@ For example, an offline test with the simulated text `TEST ONLY. No emergency. S
 
 The terminal also shows the agency source and routing reason. A missing, ambiguous or unsupported location, an uncertain incident or stale account evidence leaves `would_tag` empty. A short `TEST ONLY` message without the full simulation prefix checks location alone.
 
-Only the embedded text is analyzed. X may omit parts of long posts. The command cannot read protected or deleted posts, infer a location from images or use GPS. It relies on the embedded language label and US place names. Treat the category as a topic prediction and check the location before relying on the suggestion.
+The bot uses the embedded text for classification and location. It checks the author's handle from X's embed metadata and suppresses suggestions for the author or an account already mentioned in the post. X may omit parts of long posts. The command cannot read protected or deleted posts, infer a location from images or use GPS. It relies on the embedded language label and US place names. Treat the category as a topic prediction and check the location before relying on the suggestion.
 
 ## Real US emergency posts
 
-On December 31, 2026, we ran six selected public post URLs through `monitor.py url` with the local BERT checkpoint and agency directory. **No messages were sent.** These examples illustrate behavior, including errors. They cannot establish accuracy across emergencies.
+On December 31, 2026, we checked the original six URLs and eight more public posts with `monitor.py url`. **Nothing was sent.** Five previews suggested an account. Nine withheld a suggestion because the agency wrote the post (3), the post already mentioned it (2), the jurisdiction was unclear (3), or the directory lacked a verified route (1).
 
-| Public post | Classifier output | Detected location | Proposed account |
-| --- | --- | --- | --- |
-| [Flooding in SoHo](https://x.com/MarkLevineNYC/status/1707774161433612316) | Flood | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) |
-| [Seattle building fire](https://x.com/RanjiKIRO7/status/1276142328353185792) | Fire | Seattle, WA | Seattle Fire Department (`@SeattleFire`) |
-| [Earthquake advisory for NYC](https://x.com/nycemergencymgt/status/1951837559778054351) | Earthquake | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) |
-| [Flash flooding in Nanuet](https://x.com/AnthonyRizzWx/status/1944852004901155213) | Flood | Nanuet, NY | None |
-| [Tropical Depression Ida flood forecast](https://x.com/NWSEastern/status/1432814740242190338) | Flood | Unresolved | None |
-| [Extreme heat warning in NYC](https://x.com/nycemergencymgt/status/1936588506618335615) | Hurricane (incorrect) | New York City, NY | None |
+The NYC heat warning previously classified as a hurricane now shows **extreme heat**. The Seattle fire report already mentioned Seattle Fire. The NYC earthquake advisory described possible shaking in the city from a quake near New Jersey. NYC is the affected area here. The preview cannot locate the epicenter.
 
-### What the previews missed
-
-- The earthquake advisory described an event near New Jersey and possible shaking in NYC. The bot identified the affected city and suggested the agency that wrote the advisory. It does not check whether the author or an existing mention already covers the suggested account.
-- The directory had no verified flood route for Nanuet. The Ida bulletin used Huntsville as a point of reference for a storm many miles away. The initial run proposed Huntsville's agency. After adding a compass direction check, the final run left the location unresolved.
-- The classifier has no extreme heat label. It incorrectly chose hurricane. The separate incident check withheld the tag.
+| Public post | Classification | Location in text | Suggested account or reason withheld | Capture |
+| --- | --- | --- | --- | --- |
+| [Flooding in SoHo](https://x.com/MarkLevineNYC/status/1707774161433612316) | Flood | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) | [View](docs/screenshots/url-1.png) |
+| [Seattle building fire](https://x.com/RanjiKIRO7/status/1276142328353185792) | Fire | Seattle, WA | Agency already mentioned | [View](docs/screenshots/url-2.png) |
+| [Earthquake advisory for NYC](https://x.com/nycemergencymgt/status/1951837559778054351) | Earthquake | New York City, NY | Agency wrote the post | [View](docs/screenshots/url-3.png) |
+| [Flash flooding in Nanuet](https://x.com/AnthonyRizzWx/status/1944852004901155213) | Flood | Nanuet, NY | No verified local route | [View](docs/screenshots/url-4.png) |
+| [Tropical Depression Ida flood forecast](https://x.com/NWSEastern/status/1432814740242190338) | Flood | Unresolved | Uncertain jurisdiction | [View](docs/screenshots/url-5.png) |
+| [Extreme heat warning in NYC](https://x.com/nycemergencymgt/status/1936588506618335615) | Extreme heat | New York City, NY | Agency wrote the post | [View](docs/screenshots/url-6.png) |
+| [Heat advisory for NYC](https://x.com/NotifyNYC/status/1549838374453878784) | Extreme heat | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) | [View](docs/screenshots/url-7.png) |
+| [NYC heat coverage](https://x.com/NY1/status/1549750307109888000) | Extreme heat | New York City, NY | Agency already mentioned | [View](docs/screenshots/url-8.png) |
+| [Regional heat advisory](https://x.com/NWSNewYorkNY/status/1828504086569984334) | Extreme heat | Unresolved | No city or county identified | [View](docs/screenshots/url-9.png) |
+| [Fire in San Francisco](https://x.com/MattKellerABC7/status/569298891683659776) | Fire | San Francisco, CA | San Francisco Fire Department (`@SFFDPIO`) | [View](docs/screenshots/url-10.png) |
+| [San Francisco fire update](https://x.com/SFFDPIO/status/2136953199043260819) | Fire | San Francisco, CA | Agency wrote the post | [View](docs/screenshots/url-11.png) |
+| [Earthquake near Los Angeles](https://x.com/PMBreakingNews/status/1693379845491654686) | Earthquake | Unresolved | Uncertain jurisdiction | [View](docs/screenshots/url-12.png) |
+| [NYC cooling centers](https://x.com/NotifyNYC/status/1828544291423006771) | Extreme heat | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) | [View](docs/screenshots/url-13.png) |
+| [Subway flooding in NYC](https://x.com/foxweather/status/1945091147077960121) | Flood | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) | [View](docs/screenshots/url-14.png) |
 
 ### Result screenshots
 
-These screenshots show local reports rendered from the command's JSON output. Titles summarize the source posts. The classification, location, agency and send status come from the final runs. Click any post in the table to inspect the original.
+Each screenshot shows a local report rendered from the command's JSON output. Titles summarize the linked posts. These selected examples illustrate routing decisions and cannot establish accuracy or detection speed.
 
-![Flooding in SoHo. Flood, New York City, NY. NYC Emergency Management (@nycemergencymgt). Nothing sent.](docs/screenshots/url-1.png)
+![Extreme heat warning in NYC. Extreme heat. New York City, NY. Agency wrote the post. Nothing sent.](docs/screenshots/url-6.png)
+
+![Fire in San Francisco. Fire. San Francisco, CA. San Francisco Fire Department. Nothing sent.](docs/screenshots/url-10.png)
 
 <details>
-<summary>View the other five result screenshots</summary>
+<summary>View the other 12 previews</summary>
 
-![Seattle building fire. Fire, Seattle, WA. Seattle Fire Department (@SeattleFire). Nothing sent.](docs/screenshots/url-2.png)
+![Flooding in SoHo. Flood. New York City, NY. NYC Emergency Management. Nothing sent.](docs/screenshots/url-1.png)
 
-![Earthquake advisory for NYC. Earthquake, New York City, NY. NYC Emergency Management (@nycemergencymgt). Nothing sent.](docs/screenshots/url-3.png)
+![Seattle building fire. Fire. Seattle, WA. Agency already mentioned. Nothing sent.](docs/screenshots/url-2.png)
 
-![Flash flooding in Nanuet. Flood, Nanuet, NY. None. Nothing sent.](docs/screenshots/url-4.png)
+![Earthquake advisory for NYC. Earthquake. New York City, NY. Agency wrote the post. Nothing sent.](docs/screenshots/url-3.png)
 
-![Tropical Depression Ida flood forecast. Flood, Unresolved. None. Nothing sent.](docs/screenshots/url-5.png)
+![Flash flooding in Nanuet. Flood. Nanuet, NY. No verified local route. Nothing sent.](docs/screenshots/url-4.png)
 
-![Extreme heat warning in NYC. Hurricane (incorrect), New York City, NY. None. Nothing sent.](docs/screenshots/url-6.png)
+![Tropical Depression Ida flood forecast. Flood. Unresolved. Uncertain jurisdiction. Nothing sent.](docs/screenshots/url-5.png)
+
+![Heat advisory for NYC. Extreme heat. New York City, NY. NYC Emergency Management. Nothing sent.](docs/screenshots/url-7.png)
+
+![NYC heat coverage. Extreme heat. New York City, NY. Agency already mentioned. Nothing sent.](docs/screenshots/url-8.png)
+
+![Regional heat advisory. Extreme heat. Unresolved. No city or county identified. Nothing sent.](docs/screenshots/url-9.png)
+
+![San Francisco fire update. Fire. San Francisco, CA. Agency wrote the post. Nothing sent.](docs/screenshots/url-11.png)
+
+![Earthquake near Los Angeles. Earthquake. Unresolved. Uncertain jurisdiction. Nothing sent.](docs/screenshots/url-12.png)
+
+![NYC cooling centers. Extreme heat. New York City, NY. NYC Emergency Management. Nothing sent.](docs/screenshots/url-13.png)
+
+![Subway flooding in NYC. Flood. New York City, NY. NYC Emergency Management. Nothing sent.](docs/screenshots/url-14.png)
 
 </details>
 
@@ -111,14 +131,14 @@ After [setup](#set-up), pipe one X API event per line to the monitor. This works
 
 ```sh
 python monitor.py replay <<'JSONL'
-{"data":{"id":"1","lang":"en","text":"Fire in Seattle, WA #RescueSignalSOS"}}
-{"data":{"id":"2","lang":"en","text":"Flood in Austin, TX #rescuesignalsos"}}
+{"data":{"id":"1","lang":"en","username":"tester","text":"Fire in Seattle, WA #RescueSignalSOS"}}
+{"data":{"id":"2","lang":"en","username":"tester","text":"Flood in Austin, TX #rescuesignalsos"}}
 JSONL
 ```
 
 ### Checking location offline
 
-Include the incident city and state or an explicit county and state in the text. Try `TEST ONLY. No emergency in Austin, TX. #RescueSignalSOS` in replay. The monitor recognizes `TEST ONLY` and returns `location_test` with `Austin, TX`, skipping classification and agency drafts. With only `Austin`, the location is ambiguous.
+The location matcher recognizes compact city hashtags such as `#SanFrancisco`, possessives and place cues such as `across` or 📍. It holds conflicting cities, ambiguous names and phrases such as `near Los Angeles` for review. Include the incident city and state or an explicit county and state in the text. Try `TEST ONLY. No emergency in Austin, TX. #RescueSignalSOS` in replay. The monitor recognizes `TEST ONLY` and returns `location_test` with `Austin, TX`, skipping classification and agency drafts. With only `Austin`, the location is ambiguous.
 
 X place metadata only screens for a known non-US country. The monitor does not use GPS coordinates, the author's profile or an IP address to locate an incident. A mentioned place can differ from the incident site.
 
@@ -156,7 +176,9 @@ flowchart TD
     Test -->|No| Model["Classify the message"]
     Model --> Route{"Clear incident and supported US location?"}
     Route -->|No| Review
-    Route -->|Yes| Recent{"Agency evidence still current?"}
+    Route -->|Yes| Author{"Known author and agency distinct<br/>from author and existing mentions?"}
+    Author -->|No| Review
+    Author -->|Yes| Recent{"Agency evidence still current?"}
     Recent -->|No| Review
     Recent -->|Yes| Draft["Prepare an unsent mention"]
     Review --> Local["Local JSON output"]
@@ -175,7 +197,7 @@ Only `python monitor.py live-test` can publish. It waits for one public original
 
 ```sh
 python monitor.py replay <<'JSONL'
-{"data":{"id":"45","lang":"en","text":"TEST ONLY. No emergency. Simulated fire in Austin, TX. @tester #RescueSignalSOS"}}
+{"data":{"id":"45","lang":"en","username":"tester","text":"TEST ONLY. No emergency. Simulated fire in Austin, TX. @tester #RescueSignalSOS"}}
 JSONL
 ```
 
@@ -219,9 +241,9 @@ python bot.py posts.json --hashtag '#LocalResponse'
 python bot.py < posts.json
 ```
 
-Pass an array, a single post, or a response with a `statuses` or `data` array. Each post needs a decimal Twitter ID (`id_str`, `tweet_id` or `id`) and `full_text` or `text`. Include `lang` and `user.screen_name` or `username` when available. Missing language is assumed to be English. Use a US-scoped archive. The bot does not infer the writer's country.
+Pass an array, a single post, or a response with a `statuses` or `data` array. Each post needs a decimal Twitter ID (`id_str`, `tweet_id` or `id`) and `full_text` or `text`. Include `lang` and `user.screen_name` or `username` when available. For X API events the bot matches `author_id` to `includes.users`. Missing or invalid handles block agency drafts. Missing language is assumed to be English. Use a US-scoped archive. The bot does not infer the writer's country.
 
-Matching is case-insensitive and respects hashtag boundaries. The largest matching Twitter ID wins. A match returns JSON containing the category, class ID, reply linked to the original ID, and a suggested response team. The status is `pending_review` and `sent` is false. A missing match or an empty tagged message produces no drafts. Output can include the writer's handle and original message. Keep archives and output private.
+Matching is case-insensitive and respects hashtag boundaries. The largest matching Twitter ID wins. A match returns JSON containing the category, class ID, reply linked to the original ID, and a suggested response team. The status is `pending_review` and `sent` is false. A missing match or an empty tagged message produces no drafts. The reply draft references the post ID without adding an author mention. Output can include the original message. Keep archives and output private.
 
 ## Local responder tags
 
@@ -235,7 +257,7 @@ Austin lists separate [EMS and fire accounts](https://www.austintexas.gov/commun
 | --- | ---: | --- |
 | Fire | 62 | Fire, explosion |
 | Medical | 14 | Medical, using local EMS or a fire department providing EMS |
-| Emergency management | 33 | Flood, hurricane, tornado, cyclone, typhoon, earthquake, volcano |
+| Emergency management | 33 | Flood, hurricane, tornado, cyclone, typhoon, earthquake, volcano, extreme heat |
 
 ### Account audit
 
@@ -383,7 +405,7 @@ To refresh an account, check the agency's service area and source, confirm a pos
 
 ## Classification
 
-The label order follows the original course project's BERT configuration and appendix.
+IDs 0 through 10 follow the original course project's BERT configuration and appendix.
 
 | ID | Category | ID | Category |
 | --- | --- | --- | --- |
@@ -392,12 +414,12 @@ The label order follows the original course project's BERT configuration and app
 | 2 | Explosion | 8 | Tornado |
 | 3 | Fire | 9 | Typhoon |
 | 4 | Flood | 10 | Volcano |
-| 5 | Hurricane | | |
+| 5 | Hurricane | 11 | Extreme heat (rule) |
 
-This reconstruction uses [BERT base uncased](https://huggingface.co/google-bert/bert-base-uncased) with a 256-token limit. Training updates the last transformer block, pooler and classification head. A domain vocabulary normalizes messages with one clear type to that type's name. Mixed or implicit messages retain their text for BERT. The classifier always selects one of eleven labels. A label cannot establish that a post reports a real emergency or that assistance is needed.
+This reconstruction uses [BERT base uncased](https://huggingface.co/google-bert/bert-base-uncased) with a 256-token limit. Training updates the last transformer block, pooler and classification head. A domain vocabulary normalizes messages with one clear type to that type's name. An explicit heat advisory, heat wave, extreme heat warning or cooling center opening can trigger ID 11 before BERT runs. Medical cues such as heat stroke take priority over weather cues. Mixed hazards require manual review. The BERT checkpoint still has eleven labels. A label cannot establish that a post reports a real emergency or that assistance is needed.
 
 ## Results and limits
 
 The original weights were unavailable. The replacement uses US event collections from [HumAID](https://huggingface.co/datasets/QCRI/HumAID-events), [CrisisBench](https://huggingface.co/datasets/timhigins/crisisbench) and [TREC-IS](https://www.dcs.gla.ac.uk/~richardm/TREC_IS/2020/data.html). Training used 896 posts plus 68 seed phrases. Archived event types provide approximate labels, including COVID-19 collections for the medical category. Normalized duplicate texts were removed before the seeded split. Training and test posts may describe the same events.
 
-On 224 held-out posts across seven categories, BERT alone classified 192 correctly (85.7%). With seed normalization the bot classified 189 correctly (84.4%). The latter reproduced the original earthquake and flood examples. Cyclone, pollution, typhoon and volcano have vocabulary supervision only. They were excluded from the accuracy calculation. See [saved results](results.json). These figures measure topic classification. They do not measure the reliability of emergency notifications.
+The following historical results predate the heat rule and do not evaluate it. On 224 held-out posts across seven categories, BERT alone classified 192 correctly (85.7%). With seed normalization the bot classified 189 correctly (84.4%). The latter reproduced the original earthquake and flood examples. Cyclone, pollution, typhoon and volcano have vocabulary supervision only. They were excluded from the accuracy calculation. See [saved results](results.json). These figures measure topic classification. They do not measure the reliability of emergency notifications.
