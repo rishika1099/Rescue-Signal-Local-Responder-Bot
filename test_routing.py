@@ -152,7 +152,7 @@ class LocalAgencyTests(unittest.TestCase):
     def test_private_content_stays_out_of_tag(self):
         row = {
             "id_str": "90",
-            "text": "@Someone Need an ambulance, diabetes at 123 Main St in Austin, TX #RescueSignal",
+            "text": "@Someone Need an ambulance, diabetes at 123 Main St in Austin, TX #RescueSignalSOS",
             "username": "resident",
         }
         with patch("bot.classify_tweet", return_value="medical"):

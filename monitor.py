@@ -12,6 +12,7 @@ import requests
 
 from bot import HASHTAG, draft, pattern
 from disaster import load_model
+from routing import location
 
 STREAM = "https://api.x.com/2/tweets/search/stream"
 RULES = STREAM + "/rules"
@@ -196,7 +197,18 @@ def monitor(lines, assets, rule_id=None, capacity=10000, tag=HASHTAG):
             status="pending_review",
             reason=reason,
         )
-        if not reason:
+        if not reason and re.search(r"\btest only\b", post["text"], re.I):
+            place, issue = location(pattern(tag).sub(" ", post["text"]))
+            result.update(
+                status="location_test",
+                reason=issue or "test_only",
+                location=", ".join(place) if place else None,
+                category=None,
+                agency=None,
+                handle=None,
+                tagged_draft=None,
+            )
+        elif not reason:
             out = draft(post, tag, assets)
             notice = out.get("notification", {})
             result.update(
@@ -216,7 +228,7 @@ def main():
         "--hashtag",
         type=hashtag,
         default=HASHTAG,
-        help="One exact hashtag (default #RescueSignal)",
+        help=f"One exact hashtag (default {HASHTAG})",
     )
     args = parser.parse_args()
     try:

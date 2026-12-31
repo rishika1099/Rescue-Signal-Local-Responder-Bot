@@ -8,7 +8,7 @@ import sys
 from routing import route
 from disaster import MODEL, LABELS, load_model, classify_tweet
 
-HASHTAG = "#RescueSignal"
+HASHTAG = "#RescueSignalSOS"
 DESKS = {
     "cyclone": "storm response",
     "earthquake": "urban search and rescue",
@@ -97,7 +97,7 @@ def main():
         "archive", nargs="?", default="-", help="Twitter JSON file, or - for stdin"
     )
     parser.add_argument(
-        "--hashtag", default=HASHTAG, help="Exact hashtag (default #RescueSignal)"
+        "--hashtag", default=HASHTAG, help=f"Exact hashtag (default {HASHTAG})"
     )
     parser.add_argument("--model", type=Path, default=MODEL)
     args = parser.parse_args()
