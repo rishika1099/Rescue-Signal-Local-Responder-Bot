@@ -4,6 +4,8 @@ Rescue Signal can [check a public tweet URL for free](#check-a-tweet-url-for-fre
 
 **Shadow mode by default.** URL previews, replay and watch keep results local. The optional [live self-test](#live-self-test) can publish a fixed reply to your own test post. Rescue Signal cannot dispatch help. For an immediate US emergency, [call 911](https://www.911.gov/calling-911/).
 
+[See six real post previews and screenshots](#real-us-emergency-posts)
+
 ## Code architecture
 
 ```mermaid
@@ -58,6 +60,46 @@ For example, an offline test with the simulated text `TEST ONLY. No emergency. S
 The terminal also shows the agency source and routing reason. A missing, ambiguous or unsupported location, an uncertain incident or stale account evidence leaves `would_tag` empty. A short `TEST ONLY` message without the full simulation prefix checks location alone.
 
 Only the embedded text is analyzed. X may omit parts of long posts. The command cannot read protected or deleted posts, infer a location from images or use GPS. It relies on the embedded language label and US place names. Treat the category as a topic prediction and check the location before relying on the suggestion.
+
+## Real US emergency posts
+
+On December 31, 2026, we ran six selected public post URLs through `monitor.py url` with the local BERT checkpoint and agency directory. **No messages were sent.** These examples illustrate behavior, including errors. They cannot establish accuracy across emergencies.
+
+| Public post | Classifier output | Detected location | Proposed account |
+| --- | --- | --- | --- |
+| [Flooding in SoHo](https://x.com/MarkLevineNYC/status/1707774161433612316) | Flood | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) |
+| [Seattle building fire](https://x.com/RanjiKIRO7/status/1276142328353185792) | Fire | Seattle, WA | Seattle Fire Department (`@SeattleFire`) |
+| [Earthquake advisory for NYC](https://x.com/nycemergencymgt/status/1951837559778054351) | Earthquake | New York City, NY | NYC Emergency Management (`@nycemergencymgt`) |
+| [Flash flooding in Nanuet](https://x.com/AnthonyRizzWx/status/1944852004901155213) | Flood | Nanuet, NY | None |
+| [Tropical Depression Ida flood forecast](https://x.com/NWSEastern/status/1432814740242190338) | Flood | Unresolved | None |
+| [Extreme heat warning in NYC](https://x.com/nycemergencymgt/status/1936588506618335615) | Hurricane (incorrect) | New York City, NY | None |
+
+### What the previews missed
+
+- The earthquake advisory described an event near New Jersey and possible shaking in NYC. The bot identified the affected city and suggested the agency that wrote the advisory. It does not check whether the author or an existing mention already covers the suggested account.
+- The directory had no verified flood route for Nanuet. The Ida bulletin used Huntsville as a point of reference for a storm many miles away. The initial run proposed Huntsville's agency. After adding a compass direction check, the final run left the location unresolved.
+- The classifier has no extreme heat label. It incorrectly chose hurricane. The separate incident check withheld the tag.
+
+### Result screenshots
+
+These screenshots show local reports rendered from the command's JSON output. Titles summarize the source posts. The classification, location, agency and send status come from the final runs. Click any post in the table to inspect the original.
+
+![Flooding in SoHo. Flood, New York City, NY. NYC Emergency Management (@nycemergencymgt). Nothing sent.](docs/screenshots/url-1.png)
+
+<details>
+<summary>View the other five result screenshots</summary>
+
+![Seattle building fire. Fire, Seattle, WA. Seattle Fire Department (@SeattleFire). Nothing sent.](docs/screenshots/url-2.png)
+
+![Earthquake advisory for NYC. Earthquake, New York City, NY. NYC Emergency Management (@nycemergencymgt). Nothing sent.](docs/screenshots/url-3.png)
+
+![Flash flooding in Nanuet. Flood, Nanuet, NY. None. Nothing sent.](docs/screenshots/url-4.png)
+
+![Tropical Depression Ida flood forecast. Flood, Unresolved. None. Nothing sent.](docs/screenshots/url-5.png)
+
+![Extreme heat warning in NYC. Hurricane (incorrect), New York City, NY. None. Nothing sent.](docs/screenshots/url-6.png)
+
+</details>
 
 ## Shadow monitoring
 

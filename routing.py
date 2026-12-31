@@ -38,7 +38,7 @@ SUFFIX = re.compile(
     re.I,
 )
 REMOTE = re.compile(
-    r"\b(?:outside(?: of)?|near(?:by)?|live in|based in|watching in|traveling to|visiting from|towards?|from|leaving|heading to|not in|south of|north of|west of|east of|just past)\s*$",
+    r"\b(?:outside(?: of)?|near(?:by)?|live in|based in|watching in|traveling to|visiting from|towards?|from|leaving|heading to|not in|south of|north of|west of|east of|(?:[nsew]|[ns][ew]|[nsew][ns][ew]) of|just past)\s*$",
     re.I,
 )
 
@@ -231,6 +231,11 @@ def location(text):
                     "paradise",
                     "central",
                     "college",
+                    "strong",
+                    "progress",
+                    "brush",
+                    "christmas",
+                    "midtown",
                 }
             ):
                 return None, "ambiguous_city"
